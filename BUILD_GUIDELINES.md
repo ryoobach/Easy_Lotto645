@@ -65,3 +65,5 @@
 - Provide horizontal swipe/page-turn navigation among the three main pages: 뿅뿅!, 두근두근, 즐겨찾기.
 - Show the development date before the version on home and app-information screens (e.g. “개발일 2026.12.03 · 버전 1.20”).
 - Keep the creator icon and exact “Ryoo Jaesang & 최피디” credit in a shared, consistent footer on every page; on home, position it slightly higher than before.
+
+- In 두근두근, long-pressing a game already purchased for the currently selected round must show “구매취소” instead of “구매”. Selecting it removes only that game's purchase record for that selected round; keep the separate 즐겨찾기 action available. The purchase toggle must operate on the selected round, not always the upcoming round.
