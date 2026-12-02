@@ -234,7 +234,7 @@ private fun overallResultComment(bestRank:Int?,winningCount:Int,purchasedCount:I
   } else if(round>latestRound) {
    Text("아직 추첨 전인 회차입니다.",Modifier.fillMaxWidth().padding(8.dp),textAlign=TextAlign.Center,color=Color.Gray)
   }
-  if(ready&&purchased.isEmpty()){
+  if(ready&&purchased.isEmpty()&&(d!=null||round>latestRound)){
    Text(if(d!=null)stableWord(noPurchaseWords,round.toLong()*7919L) else "아직 구매한 게임이 없네! 추첨 전에 행운의 번호를 담아보자고!",Modifier.fillMaxWidth().padding(18.dp),textAlign=TextAlign.Center,color=Color(0xFF8B6425),fontSize=15.sp,fontWeight=FontWeight.Bold)
   }else if(purchased.isNotEmpty()){
    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
