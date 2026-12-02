@@ -13,3 +13,8 @@
 - 두근두근 defaults to latest official draw. Show winning numbers and bonus above; purchased combinations for selected round below in a scrollable list, with match count and prize rank. If no purchases exist, show only official winning and bonus numbers.
 - Historical results show selected round/date, six numbers, bonus, first-prize winner count, and per-winner payout; show 집계 중 until official payout is available.
 - Persist generated games, purchases, and favorites locally. No QR/OCR/ticket scanning or automatic purchase.
+
+- 뿅뿅 generation action label includes the upcoming draw round and reads `제N회 회차정보 10게임 만들기`; purchased games show 구매 marker.
+- 구매 이력 shows only purchased games for the selected round, hides 구매 marker, and allows favorite action/marker.
+- 행운왔니 (두근두근) shows only the latest official draw: round, draw date, first-prize per-winner payout (total first-prize pool divided by winner count), then that round's purchased games. Do not show round navigation or redundant purchase markers; favorite markers are allowed. Insert a gap after every five games.
+- 즐겨찾기 hides favorite markers and shows 구매 marker whenever a saved favorite combination has been purchased, regardless of purchase round.
