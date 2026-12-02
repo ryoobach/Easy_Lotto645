@@ -174,6 +174,20 @@ private fun prizeFor(g:Game,d:Draw):Pair<Int,Long>? {
  }
 }
 private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA).format(v)+"원"
+private fun resultComment(result:Pair<Int,Long>?):String = when(result?.first) {
+ 1 -> "이게 꿈이야 생시야?! 오늘부터 꽃길만 걷자!"
+ 2 -> "와아! 2등이다! 1등이 코앞이었잖아!"
+ 3 -> "대박! 3등이면 오늘 어깨 좀 펴도 되겠어!"
+ 4 -> "오호~ 4등! 번호 보는 눈이 살아 있네!"
+ 5 -> "오예~ 5등! 작은 행운도 소중하지!"
+ else -> "아이쿠야, 꽝이네! 번호들이 오늘 단체로 외출했나 봐."
+}
+private val noPurchaseWords=listOf(
+ "아! 아까비, 내가 샀더라면…… 번호 감이 왔었는데!",
+ "이런, 구경만 했네! 다음엔 행운을 꼭 잡아보자고!",
+ "헉! 내 촉은 좋았는데 구매 버튼을 안 눌렀잖아!",
+ "아이고 배 아파라! 다음 회차엔 나도 도전이다!"
+)
 @Composable private fun ResultPage(d:Draw?,round:Int,latestRound:Int,ready:Boolean,loading:Boolean,word:String,fav:List<Game>,purchased:List<Game>,upcomingDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  var checkedGroups by remember(round,d?.round){mutableStateOf(emptySet<Int>())}
  val groups=purchased.chunked(5)
@@ -198,7 +212,7 @@ private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA)
   } else if(round>latestRound) {
    Text("아직 추첨 전인 회차입니다.",Modifier.fillMaxWidth().padding(8.dp),textAlign=TextAlign.Center,color=Color.Gray)
   }
-  if(ready&&purchased.isEmpty())Text("이 회차에 구매한 게임이 없습니다.",Modifier.fillMaxWidth().padding(14.dp),textAlign=TextAlign.Center,color=Color.Gray)
+  if(ready&&purchased.isEmpty())Text(if(d!=null)noPurchaseWords[(round-1).mod(noPurchaseWords.size)] else "아직 구매한 게임이 없네! 추첨 전에 행운의 번호를 담아보자고!",Modifier.fillMaxWidth().padding(18.dp),textAlign=TextAlign.Center,color=Color(0xFF8B6425),fontSize=15.sp,fontWeight=FontWeight.Bold)
   else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
    groups.forEachIndexed{groupIndex,group->
     group.forEachIndexed{index,g->
@@ -207,7 +221,7 @@ private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA)
       GameRow(globalIndex+1,g,{buy(g)},{favorite(g)},isFavorite=fav.any{it.nums==g.nums},showPurchaseMarker=false,statusRound=round)
       if(groupIndex in checkedGroups&&d!=null){
        val result=prizeFor(g,d)
-       Text(if(result==null)"당첨되지 않았습니다." else "${result.first}등 당첨 · ${money(result.second)}",Modifier.fillMaxWidth().padding(start=68.dp,bottom=4.dp),fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(result==null)Color.Gray else Color(0xFFB27A00))
+       Column(Modifier.fillMaxWidth().padding(start=68.dp,bottom=5.dp)) {\n        Text(if(result==null)"당첨되지 않았습니다." else "${result.first}등 당첨 · ${money(result.second)}",fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(result==null)Color.Gray else Color(0xFFB27A00))\n        Text(resultComment(result),fontSize=11.sp,color=if(result==null)Color.Gray else Color(0xFF8B6425))\n       }
       }
      }
     }
