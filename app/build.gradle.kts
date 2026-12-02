@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
  namespace="com.ryoobach.easylotto645"; compileSdk=35
- defaultConfig { applicationId="com.ryoobach.easylotto645"; minSdk=26; targetSdk=35; versionCode=23; versionName="1.22" }
+ defaultConfig { applicationId="com.ryoobach.easylotto645"; minSdk=26; targetSdk=35; versionCode=24; versionName="1.23" }
  signingConfigs {
   create("persistent") {
    storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
