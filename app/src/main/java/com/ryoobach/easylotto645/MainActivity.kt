@@ -77,3 +77,5 @@ private fun readGames(p:android.content.SharedPreferences):List<Game> =try{val a
 private fun writeGames(p:android.content.SharedPreferences,g:List<Game>){val a=org.json.JSONArray();g.forEach{val o=JSONObject();it.nums.forEachIndexed{i,n->o.put("n"+(i+1),n)};o.put("b",it.bought);a.put(o)};p.edit().putString("games",a.toString()).apply()}
 private fun readFav(p:android.content.SharedPreferences):List<Game> =try{val a=org.json.JSONArray(p.getString("fav","[]"));(0 until a.length()).map{i->val o=a.getJSONObject(i);Game((1..6).map{o.getInt("n"+it)})}}catch(_:Exception){emptyList()}
 private fun writeFav(p:android.content.SharedPreferences,g:List<Game>){val a=org.json.JSONArray();g.forEach{val o=JSONObject();it.nums.forEachIndexed{i,n->o.put("n"+(i+1),n)};a.put(o)};p.edit().putString("fav",a.toString()).apply()}
+
+}
