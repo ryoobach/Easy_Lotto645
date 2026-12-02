@@ -101,14 +101,14 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var celebration by remember{mutableStateOf(false)}
  Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)){
   Spacer(Modifier.height(22.dp))
-  Row(verticalAlignment=Alignment.CenterVertically){AnimatedOddsBrand(88){celebration=true};Spacer(Modifier.width(13.dp));Column { Text("Easy Lotto645",fontSize=29.sp,fontWeight=FontWeight.Black,color=ink);Text("개발일 2026.12.03 · 버전 1.22",fontSize=11.sp,color=Color.Gray) }}
+  Row(verticalAlignment=Alignment.CenterVertically){AnimatedOddsBrand(88){celebration=true};Spacer(Modifier.width(13.dp));Column { Text("Easy Lotto645",fontSize=29.sp,fontWeight=FontWeight.Black,color=ink);Text("개발일 2026.12.03 · 버전 1.23",fontSize=11.sp,color=Color.Gray) }}
   Text(if(celebration)"오늘은 내가 1등!" else greeting,fontSize=21.sp,fontWeight=FontWeight.Bold,color=Color(0xFF78531A),textAlign=TextAlign.Center)
   val items=listOf(Triple("뿅뿅!","다가오는 회차 게임 만들기",Page.MAKE),Triple("두근두근","회차별 구매 게임·당첨 확인",Page.CHECK),Triple("즐겨찾기","내가 찜한 번호",Page.FAV))
   items.forEach{item->Card(Modifier.fillMaxWidth().height(112.dp).clickable{open(item.third)},shape=RoundedCornerShape(21.dp),colors=CardDefaults.cardColors(containerColor=tile(item.third))){Column(Modifier.fillMaxSize().padding(11.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(item.first,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,color=ink);Spacer(Modifier.height(7.dp));Text(item.second,fontSize=12.sp,color=ink,textAlign=TextAlign.Center)}}}
   Spacer(Modifier.weight(1f))
  }
 }
-@Composable private fun AboutPage(back:()->Unit){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){Header("앱 정보",back);Spacer(Modifier.height(28.dp));Brand(100);Text("Easy Lotto645",fontSize=25.sp,fontWeight=FontWeight.Bold,color=ink);Text("개발일 2026.12.03 · 버전 1.22",fontSize=12.sp,color=Color.Gray);Spacer(Modifier.height(24.dp))}}
+@Composable private fun AboutPage(back:()->Unit){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){Header("앱 정보",back);Spacer(Modifier.height(28.dp));Brand(100);Text("Easy Lotto645",fontSize=25.sp,fontWeight=FontWeight.Bold,color=ink);Text("개발일 2026.12.03 · 버전 1.23",fontSize=12.sp,color=Color.Gray);Spacer(Modifier.height(24.dp))}}
 private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.CHECK->Color(0xFFFFE0DF);Page.FAV->Color(0xFFDDF1D8);else->Color.White}
 @Composable private fun Header(t:String,back:()->Unit){Row(Modifier.fillMaxWidth().padding(vertical=1.dp),verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back,modifier=Modifier.size(36.dp)){Icon(Icons.Default.ArrowBack,"뒤로",modifier=Modifier.size(20.dp))};Text(t,fontSize=22.sp,fontWeight=FontWeight.Bold,color=ink)}}
 @OptIn(ExperimentalFoundationApi::class)
@@ -174,23 +174,45 @@ private fun prizeFor(g:Game,d:Draw):Pair<Int,Long>? {
  }
 }
 private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA).format(v)+"원"
-private fun resultComment(result:Pair<Int,Long>?):String = when(result?.first) {
- 1 -> "이게 꿈이야 생시야?! 오늘부터 꽃길만 걷자!"
- 2 -> "와아! 2등이다! 1등이 코앞이었잖아!"
- 3 -> "대박! 3등이면 오늘 어깨 좀 펴도 되겠어!"
- 4 -> "오호~ 4등! 번호 보는 눈이 살아 있네!"
- 5 -> "오예~ 5등! 작은 행운도 소중하지!"
- else -> "아이쿠야, 꽝이네! 번호들이 오늘 단체로 외출했나 봐."
-}
 private val noPurchaseWords=listOf(
  "아! 아까비, 내가 샀더라면…… 번호 감이 왔었는데!",
  "이런, 구경만 했네! 다음엔 행운을 꼭 잡아보자고!",
  "헉! 내 촉은 좋았는데 구매 버튼을 안 눌렀잖아!",
- "아이고 배 아파라! 다음 회차엔 나도 도전이다!"
+ "아이고 배 아파라! 다음 회차엔 나도 도전이다!",
+ "번호는 내 마음을 읽었는데 지갑이 못 따라왔네!",
+ "구경은 1등인데 구매는 0등이었구먼!"
 )
+private fun stableWord(words:List<String>,seed:Long)=words[java.util.Random(seed).nextInt(words.size)]
+private fun gameResultComment(result:Pair<Int,Long>?,round:Int,game:Game):String {
+ val words=when(result?.first) {
+  1 -> listOf("이게 꿈이야 생시야?! 오늘부터 꽃길만 걷자!","최피디야, 일단 심호흡부터 하자!","내 번호가 일을 냈다! 세상에 이런 일이!","오늘부턴 나를 로또계의 전설이라 불러라!","통장아 비워둬라, 손님 오신다!","이제 소원은 천천히 생각해도 되겠네!","혹시 몰라, 당첨 번호 다시 세어보자!","세상이 갑자기 장밋빛으로 보이네!","드디어 운명의 번호를 만났구나!","오늘은 잠 못 자도 행복하겠다!")
+  2 -> listOf("잠깐만! 이게 진짜야? 심장아 진정해!","와아! 2등이다! 1등이 코앞이었잖아!","아깝지만 이 정도면 동네 잔치감이지!","내 촉이 거의 신내림 수준이었어!","최피디야, 축하 현수막 준비해!","이제 운이 내 편을 들기 시작했네!","1등만큼은 아니어도 어깨가 으쓱!","오늘은 내가 주인공이다!")
+  3 -> listOf("대박! 3등이면 오늘 어깨 좀 펴도 되겠어!","오호라, 제법 큰 행운이 찾아왔네!","이 정도면 번호 고르는 실력 인정이지!","행운아, 다음엔 한 칸만 더 가자!","내 촉이 드디어 월급값을 했구나!","오늘 저녁 반찬은 특별식이다!","기분이 좋아서 발걸음이 가볍겠어!","로또 여신이 눈인사를 했나 봐!")
+  4 -> listOf("이야! 드디어 로또가 내 마음을 알아주는구나!","4등이면 제법 폼 나는데?","번호 보는 눈이 살아 있네 살아 있어!","작은 대박이 슬며시 문을 두드렸어!","이제 3등까지 한 걸음만 더!","오늘은 괜히 콧노래가 나오네!","행운이 살짝 어깨를 툭 쳤구나!","오호~ 이 정도면 자랑 한 번 해야지!")
+  5 -> listOf("오예~ 5등! 작은 행운도 소중하지!","오호! 여기저기서 작은 행운이 터졌네!","꽝은 면했다! 오늘은 라면에 계란 추가!","작지만 반가운 선물 도착이요!","행운이 맛보기로 먼저 왔구나!","커피 한 잔 값은 하늘이 주셨네!","5등도 당첨은 당첨! 박수 짝짝!","다음엔 숫자 세 개 말고 여섯 개 가자!")
+  else -> listOf("아이고야, 번호들이 오늘 단체로 외출했나 봐.","괜찮아! 다음 회차엔 번호들이 정신 차리겠지!","로또야, 나랑 밀당 그만하고 당첨 좀 줘!","오늘은 꽝이지만 내일은 대박일 수도!","내 번호들아, 왜 서로 모른 척했니?","아이고, 복이 옆집으로 놀러 갔나 봐!","이번엔 연습 경기였다고 치자고!","괜찮아, 희망 회로는 아직 돌아간다!")
+ }
+ val seed=round.toLong()*1000003L+game.nums.hashCode().toLong()*31L+(result?.first?:0)
+ return stableWord(words,seed)
+}
+private fun overallResultComment(bestRank:Int?,winningCount:Int,purchasedCount:Int,round:Int):String {
+ val words=when {
+  bestRank==1 -> listOf("최피디야! 우리 이제 뭐부터 해야 하니?!","잠깐, 1등 맞지? 나 지금 손이 떨린다!","오늘부터 인생 2막이다! 축하 파티 열자!","세상에나! 우리 드디어 해냈다!","이제 계획표보다 여행 가방부터 챙길까?","꿈이면 깨우지 마라, 제발!")
+  bestRank==2 -> listOf("2등이라고?! 심장아, 아직 뛰고 있지?","와아! 1등 바로 아래까지 왔잖아!","이 정도면 행운이 우리 집 주소를 외웠네!","최피디야, 축하 박수 크게 한 번!","아쉽지만 이건 정말 대단한 결과야!","오늘은 기분 좋게 어깨 쫙 펴자!")
+  bestRank==3 -> listOf("3등이라니! 오늘은 내가 동네 자랑이다!","제법 묵직한 행운이 찾아왔구나!","이제 로또가 우리 마음을 알아주네!","대박 기운이 슬슬 올라오고 있어!","최피디야, 다음엔 한 단계 더 가보자!")
+  bestRank==4 -> listOf("이야! 드디어 로또가 내 마음을 알아주는구나!","4등 당첨! 오늘은 괜히 폼 잡아도 되겠어!","행운이 문 앞까지 찾아왔네!","이 정도면 번호 고르는 감이 살아 있지!","작은 잭팟의 기운이 느껴진다!")
+  bestRank==5 && winningCount>=3 -> listOf("오호! 여기저기서 작은 행운이 터졌네!","5등이 줄줄이네! 당첨 도장 찍는 날이다!","작은 행운들이 단체로 찾아왔구나!","이 정도면 행운의 씨앗을 뿌린 보람이 있네!","여러 게임이 웃어주니 나도 웃음이 절로!")
+  bestRank==5 -> listOf("오예! 적어도 한 게임은 나를 알아봤네!","5등 당첨! 작은 행운도 놓치지 말자!","꽝은 면했다! 오늘 커피는 당첨금으로!","행운이 살짝 손을 흔들고 갔구나!","작지만 반가운 선물이 도착했네!")
+  else -> listOf("아이고야! ${purchasedCount}게임이나 샀는데 복이 어디로 도망갔지?","오늘은 번호들이 단체로 파업했나 봐!","최피디야, 다음 회차엔 번호 좀 잘 부탁해!","이 많은 게임이 전부 숨바꼭질이라니!","괜찮아, 다음엔 행운이 한꺼번에 오겠지!","지갑은 가벼워졌지만 희망은 무겁게 간다!","이번 회차는 예고편이었어, 본편은 다음에!","복아, 길 잃었으면 우리 집으로 와라!")
+ }
+ return stableWord(words,round.toLong()*1000033L+(bestRank?:0)*97L+winningCount*13L+purchasedCount)
+}
 @Composable private fun ResultPage(d:Draw?,round:Int,latestRound:Int,ready:Boolean,loading:Boolean,word:String,fav:List<Game>,purchased:List<Game>,upcomingDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
- var checkedGroups by remember(round,d?.round){mutableStateOf(emptySet<Int>())}
  val groups=purchased.chunked(5)
+ val results=if(d!=null)purchased.map{it to prizeFor(it,d)} else emptyList()
+ val wins=results.mapNotNull{it.second}
+ val totalPrize=wins.sumOf{it.second}
+ val bestRank=wins.minOfOrNull{it.first}
  Column(Modifier.fillMaxSize()){
   Header(word,back)
   if(!ready){
@@ -212,24 +234,35 @@ private val noPurchaseWords=listOf(
   } else if(round>latestRound) {
    Text("아직 추첨 전인 회차입니다.",Modifier.fillMaxWidth().padding(8.dp),textAlign=TextAlign.Center,color=Color.Gray)
   }
-  if(ready&&purchased.isEmpty())Text(if(d!=null)noPurchaseWords[(round-1).mod(noPurchaseWords.size)] else "아직 구매한 게임이 없네! 추첨 전에 행운의 번호를 담아보자고!",Modifier.fillMaxWidth().padding(18.dp),textAlign=TextAlign.Center,color=Color(0xFF8B6425),fontSize=15.sp,fontWeight=FontWeight.Bold)
-  else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
-   groups.forEachIndexed{groupIndex,group->
-    group.forEachIndexed{index,g->
-     val globalIndex=groupIndex*5+index
-     Column {
-      GameRow(globalIndex+1,g,{buy(g)},{favorite(g)},isFavorite=fav.any{it.nums==g.nums},showPurchaseMarker=false,statusRound=round)
-      if(groupIndex in checkedGroups&&d!=null){
-       val result=prizeFor(g,d)
-       Column(Modifier.fillMaxWidth().padding(start=68.dp,bottom=5.dp)) {\n        Text(if(result==null)"당첨되지 않았습니다." else "${result.first}등 당첨 · ${money(result.second)}",fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(result==null)Color.Gray else Color(0xFFB27A00))
-        Text(resultComment(result),fontSize=11.sp,color=if(result==null)Color.Gray else Color(0xFF8B6425))\n       }
+  if(ready&&purchased.isEmpty()){
+   Text(if(d!=null)stableWord(noPurchaseWords,round.toLong()*7919L) else "아직 구매한 게임이 없네! 추첨 전에 행운의 번호를 담아보자고!",Modifier.fillMaxWidth().padding(18.dp),textAlign=TextAlign.Center,color=Color(0xFF8B6425),fontSize=15.sp,fontWeight=FontWeight.Bold)
+  }else if(purchased.isNotEmpty()){
+   Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
+    if(d!=null){
+     Card(Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=8.dp)){Column(Modifier.fillMaxWidth().padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally){
+      Text("총 ${purchased.size}게임 구매 · 당첨 ${wins.size}게임",fontSize=13.sp,color=Color.Gray)
+      Text(if(bestRank==null)"최고 당첨: 당첨 없음" else "최고 당첨: ${bestRank}등",fontSize=19.sp,fontWeight=FontWeight.Bold,color=if(bestRank==null)Color.Gray else Color(0xFFB27A00))
+      Text("총 당첨금: ${money(totalPrize)}",fontSize=21.sp,fontWeight=FontWeight.ExtraBold,color=Color(0xFFB27A00))
+      Text(overallResultComment(bestRank,wins.size,purchased.size,round),Modifier.padding(top=5.dp),fontSize=13.sp,fontWeight=FontWeight.Bold,color=Color(0xFF8B6425),textAlign=TextAlign.Center)
+     }}
+    }
+    groups.forEachIndexed{groupIndex,group->
+     group.forEachIndexed{index,g->
+      val globalIndex=groupIndex*5+index
+      Column {
+       GameRow(globalIndex+1,g,{buy(g)},{favorite(g)},isFavorite=fav.any{it.nums==g.nums},showPurchaseMarker=false,statusRound=round)
+       if(d!=null){
+        val result=prizeFor(g,d)
+        Column(Modifier.fillMaxWidth().padding(start=68.dp,bottom=5.dp)){
+         Text(if(result==null)"당첨되지 않았습니다." else "${result.first}등 당첨 · ${money(result.second)}",fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(result==null)Color.Gray else Color(0xFFB27A00))
+         Text(gameResultComment(result,round,g),fontSize=11.sp,color=if(result==null)Color.Gray else Color(0xFF8B6425))
+        }
+       }
       }
      }
+     if(groupIndex<groups.lastIndex)Spacer(Modifier.height(7.dp))
     }
-    if(d!=null)Button(onClick={checkedGroups=checkedGroups+groupIndex},Modifier.fillMaxWidth().padding(vertical=5.dp),enabled=groupIndex !in checkedGroups){Text("제${groupIndex*5+1}~${groupIndex*5+group.size}게임 당첨확인")}
-    if(groupIndex<groups.lastIndex)Spacer(Modifier.height(7.dp))
    }
-   if(d!=null)Button(onClick={checkedGroups=groups.indices.toSet()},Modifier.fillMaxWidth().padding(top=8.dp,bottom=12.dp)){Text("전체 ${purchased.size}게임 당첨확인")}
   }
   if(ready&&d==null&&!loading&&round<=latestRound)Text("당첨 결과를 불러오지 못했습니다.",Modifier.padding(18.dp),color=Color.Gray)
  }
