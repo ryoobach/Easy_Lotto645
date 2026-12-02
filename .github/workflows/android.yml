@@ -40,7 +40,11 @@ jobs:
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          apksigner verify --verbose --print-certs "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK_ROOT" || { echo "::error::Android SDK path is unavailable."; exit 1; }
+          APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER" || { echo "::error::apksigner was not found in Android SDK build-tools."; exit 1; }
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Easy_Lotto645_v1.19.apk
       - uses: actions/upload-artifact@v4
