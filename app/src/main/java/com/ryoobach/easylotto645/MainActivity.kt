@@ -29,6 +29,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 private val cream=Color(0xFFFFF8E8); private val ink=Color(0xFF30291F)
 private const val LOTTO_BALL_SIZE=41
@@ -45,14 +48,14 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var page by remember{mutableStateOf(Page.HOME)}; var games by remember{mutableStateOf(readGames(pref))}; var fav by remember{mutableStateOf(readFav(pref))}
  var round by remember{mutableIntStateOf(pref.getInt("round",0))}; var latestRound by remember{mutableIntStateOf(pref.getInt("latestRound",pref.getInt("round",0)))}; var draw by remember{mutableStateOf<Draw?>(null)}; var loading by remember{mutableStateOf(false)}; var about by remember{mutableStateOf(false)}
  var greeting by remember{mutableStateOf(greetings.random())}; var spell by remember{mutableStateOf(spells.random())}; var resultWord by remember{mutableStateOf(resultWords.random())}
- LaunchedEffect(Unit){val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null){round=latest.round;latestRound=latest.round;draw=latest;pref.edit().putInt("round",latest.round).putInt("latestRound",latest.round).apply()}}
- LaunchedEffect(page,round){if(page==Page.CHECK||page==Page.BUY){loading=true;val targetRound=if(page==Page.CHECK)latestRound else round;val d=withContext(Dispatchers.IO){Lotto.fetch(if(targetRound==0)null else targetRound)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
+ LaunchedEffect(Unit){val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null){round=latest.round+1;latestRound=latest.round;draw=latest;pref.edit().putInt("round",latest.round+1).putInt("latestRound",latest.round).apply()}}
+ LaunchedEffect(page,round){if(page==Page.CHECK||page==Page.BUY){loading=true;val targetRound=if(page==Page.CHECK)latestRound else if(round>latestRound)latestRound else round;val d=withContext(Dispatchers.IO){Lotto.fetch(if(targetRound==0)null else targetRound)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
  MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFE6A800),background=cream,surface=Color.White)){
  Surface(Modifier.fillMaxSize(),color=cream){Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=17.dp)){
  when(page){
- Page.HOME->Home(greeting,{page=it},{page=Page.ABOUT})
- Page.MAKE->MakePage(games,fav,spell,latestRound+1,{page=Page.HOME},{games=generate()+games.filter{it.bought};spell=spells.random();writeGames(pref,games)},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
- Page.BUY->BuyPage(games,fav,round,latestRound+1,if(draw?.round==round)draw?.date.orEmpty() else "",{page=Page.HOME},{d->round=(round+d).coerceIn(1,latestRound+1);pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
+ Page.HOME->Home(greeting,{target->if(target==Page.BUY){round=latestRound+1;pref.edit().putInt("round",round).apply()};if(target==Page.CHECK){round=latestRound};page=target},{page=Page.ABOUT})
+ Page.MAKE->MakePage(games,fav,spell,latestRound+1,nextDrawDate(draw?.date),{page=Page.HOME},{games=generate()+games.filter{it.bought};spell=spells.random();writeGames(pref,games)},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
+ Page.BUY->BuyPage(games,fav,round,latestRound+1,if(round==latestRound+1&&draw?.round==latestRound)nextDrawDate(draw?.date) else if(draw?.round==round)formatDrawDate(draw?.date.orEmpty()) else "",{page=Page.HOME},{d->round=(round+d).coerceIn(1,latestRound+1);pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.FAV->FavPage(fav,games,latestRound+1,{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
  Page.CHECK->ResultPage(draw,latestRound,loading,resultWord,fav,games.filter{it.purchaseRound==latestRound},{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.ABOUT->AboutPage({page=Page.HOME})
@@ -91,7 +94,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var celebration by remember{mutableStateOf(false)}
  Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)){
   Spacer(Modifier.height(22.dp))
-  Row(verticalAlignment=Alignment.CenterVertically){AnimatedOddsBrand(88){celebration=true};Spacer(Modifier.width(13.dp));Column { Text("Easy Lotto645",fontSize=29.sp,fontWeight=FontWeight.Black,color=ink);Text("버전 1.10",fontSize=13.sp,color=Color.Gray) }}
+  Row(verticalAlignment=Alignment.CenterVertically){AnimatedOddsBrand(88){celebration=true};Spacer(Modifier.width(13.dp));Column { Text("Easy Lotto645",fontSize=29.sp,fontWeight=FontWeight.Black,color=ink);Text("버전 1.11",fontSize=13.sp,color=Color.Gray) }}
   Text(if(celebration)"오늘은 내가 1등!" else greeting,fontSize=21.sp,fontWeight=FontWeight.Bold,color=Color(0xFF78531A),textAlign=TextAlign.Center)
   val items=listOf(Triple("뿅뿅!","행운번호 10게임 만들기",Page.MAKE),Triple("구매 이력","회차별 구매번호 확인",Page.BUY),Triple("두근두근","내 번호 당첨 확인",Page.CHECK),Triple("즐겨찾기","내가 찜한 번호",Page.FAV))
   items.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(11.dp)){row.forEach{item->Card(Modifier.weight(1f).height(166.dp).clickable{open(item.third)},shape=RoundedCornerShape(21.dp),colors=CardDefaults.cardColors(containerColor=tile(item.third))){Column(Modifier.fillMaxSize().padding(11.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(item.first,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,color=ink);Spacer(Modifier.height(7.dp));Text(item.second,fontSize=12.sp,color=ink,textAlign=TextAlign.Center)}}}}}
@@ -99,7 +102,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
   Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){CreatorLogo(30);Spacer(Modifier.width(8.dp));Text("Ryoo Jaesang & 최피디",fontSize=14.sp,fontWeight=FontWeight.Bold,color=ink)}
  }
 }
-@Composable private fun AboutPage(back:()->Unit){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){Header("앱 정보",back);Spacer(Modifier.height(28.dp));Brand(100);Text("Easy Lotto645",fontSize=25.sp,fontWeight=FontWeight.Bold,color=ink);Text("버전 1.10",fontSize=15.sp);Spacer(Modifier.height(24.dp));Row(verticalAlignment=Alignment.CenterVertically){CreatorLogo(28);Spacer(Modifier.width(7.dp));Text("Ryoo Jaesang & 최피디",fontWeight=FontWeight.Bold)}}}
+@Composable private fun AboutPage(back:()->Unit){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){Header("앱 정보",back);Spacer(Modifier.height(28.dp));Brand(100);Text("Easy Lotto645",fontSize=25.sp,fontWeight=FontWeight.Bold,color=ink);Text("버전 1.11",fontSize=15.sp);Spacer(Modifier.height(24.dp));Row(verticalAlignment=Alignment.CenterVertically){CreatorLogo(28);Spacer(Modifier.width(7.dp));Text("Ryoo Jaesang & 최피디",fontWeight=FontWeight.Bold)}}}
 private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0xFFDCEAFF);Page.CHECK->Color(0xFFFFE0DF);Page.FAV->Color(0xFFDDF1D8);else->Color.White}
 @Composable private fun Header(t:String,back:()->Unit){Row(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"뒤로")};Text(t,fontSize=22.sp,fontWeight=FontWeight.Bold,color=ink)}}
 @OptIn(ExperimentalFoundationApi::class)
@@ -113,9 +116,9 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
   }
  }
 }
-@Composable private fun MakePage(gs:List<Game>,fav:List<Game>,spell:String,statusRound:Int,back:()->Unit,make:()->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
+@Composable private fun MakePage(gs:List<Game>,fav:List<Game>,spell:String,statusRound:Int,upcomingDate:String,back:()->Unit,make:()->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  val generated=gs.filter{!it.bought}.take(10)
- Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text("제${statusRound}회 회차정보 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){generated.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));val purchased=gs.any{it.nums==g.nums&&it.purchaseRound==statusRound};val shown=if(purchased)g.copy(purchaseRound=statusRound)else g;GameRow(i+1,shown,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums},statusRound=statusRound)}};Text("번호 조합을 길게 누른 뒤 구매를 선택하세요.",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
+ Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text("제${statusRound}회 10게임 만들기",fontSize=15.sp)};Text(upcomingDate,Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=Color.Gray,fontSize=13.sp);Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){generated.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));val purchased=gs.any{it.nums==g.nums&&it.purchaseRound==statusRound};val shown=if(purchased)g.copy(purchaseRound=statusRound)else g;GameRow(i+1,shown,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums},statusRound=statusRound)}};Text("번호 조합을 길게 누른 뒤 구매를 선택하세요.",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun BuyPage(gs:List<Game>,fav:List<Game>,round:Int,maxRound:Int,drawDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  val bought=gs.filter{it.bought};val shown=round
@@ -162,3 +165,6 @@ private fun writeGames(p:android.content.SharedPreferences,g:List<Game>){val a=o
 private fun readFav(p:android.content.SharedPreferences):List<Game> =try{val a=org.json.JSONArray(p.getString("fav","[]"));(0 until a.length()).map{i->val o=a.getJSONObject(i);Game((1..6).map{o.getInt("n"+it)},favoriteRound=o.optInt("fr",0))}}catch(_:Exception){emptyList()}
 private fun writeFav(p:android.content.SharedPreferences,g:List<Game>){val a=org.json.JSONArray();g.forEach{val o=JSONObject();it.nums.forEachIndexed{i,n->o.put("n"+(i+1),n)};o.put("fr",it.favoriteRound);a.put(o)};p.edit().putString("fav",a.toString()).apply()}
 private fun buyGame(old:List<Game>,g:Game,round:Int):List<Game>{val r=round.coerceAtLeast(1);if(old.any{it.nums==g.nums&&it.purchaseRound==r})return old;return old+Game(g.nums,r,System.currentTimeMillis())}
+
+private fun formatDrawDate(raw:String):String=try{val d=SimpleDateFormat("yyyy-MM-dd",Locale.KOREA).parse(raw)!!;SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(d)}catch(_:Exception){raw}
+private fun nextDrawDate(raw:String?):String=try{val c=Calendar.getInstance();c.time=SimpleDateFormat("yyyy-MM-dd",Locale.KOREA).parse(raw!!)!!;c.add(Calendar.DAY_OF_YEAR,7);SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(c.time)}catch(_:Exception){"추첨일 확인 중"}
