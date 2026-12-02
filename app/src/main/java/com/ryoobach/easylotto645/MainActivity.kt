@@ -29,6 +29,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 import java.net.URL
+import java.net.HttpURLConnection
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -50,14 +51,14 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var salesOpen by remember{mutableStateOf(isSalesOpen())}; var greeting by remember{mutableStateOf(greetings.random())}; var spell by remember{mutableStateOf(spells.random())}; var resultWord by remember{mutableStateOf(resultWords.random())}
  LaunchedEffect(Unit){while(true){val previousLatest=latestRound;val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null&&latest.round>0&&parseDrawDate(latest.date)!=null){latestRound=latest.round;if(!lottoReady||round==previousLatest+1)round=latest.round+1;draw=latest;latestDrawDate=latest.date;lottoReady=true;pref.edit().putInt("round",round).putInt("latestRound",latest.round).putString("latestDrawDate",latest.date).apply()};salesOpen=isSalesOpen();delay(120_000)}}
  LaunchedEffect(Unit){while(true){salesOpen=isSalesOpen();delay(30_000)}}
- LaunchedEffect(page,round){if(page==Page.CHECK){if(round>latestRound){draw=null;loading=false}else{loading=true;draw=null;val selected=withContext(Dispatchers.IO){Lotto.fetch(if(round==0)null else round)};draw=selected;loading=false}}}
+ LaunchedEffect(page,round,lottoReady,latestRound){if(page==Page.CHECK){if(!lottoReady){draw=null;loading=true}else if(round>latestRound){draw=null;loading=false}else{loading=true;draw=null;val selected=withContext(Dispatchers.IO){Lotto.fetch(round)};draw=selected;loading=false}}}
  MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFE6A800),background=cream,surface=Color.White)){
  Surface(Modifier.fillMaxSize(),color=cream){Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=17.dp)){
  when(page){
- Page.HOME->Home(greeting,{target->if(target==Page.CHECK){round=latestRound+1;pref.edit().putInt("round",round).apply()};page=target},{page=Page.ABOUT})
+ Page.HOME->Home(greeting,{target->if(target==Page.CHECK&&lottoReady){round=latestRound+1;pref.edit().putInt("round",round).apply()};page=target},{page=Page.ABOUT})
  Page.MAKE->MakePage(games,fav,spell,if(lottoReady)latestRound+1 else null,if(lottoReady)nextDrawDate(latestDrawDate) else "",salesOpen,{page=Page.HOME},{if(lottoReady&&salesOpen){games=generate()+games.filter{it.bought};spell=spells.random();writeGames(pref,games)}},{g->if(lottoReady&&salesOpen){games=buyGame(games,g,latestRound+1);writeGames(pref,games)}},{g->fav=toggle(fav,g,if(lottoReady)latestRound+1 else 0);writeFav(pref,fav)})
  Page.FAV->FavPage(fav,games,latestRound+1,{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
- Page.CHECK->ResultPage(draw,round,latestRound,loading,resultWord,fav,games.filter{it.purchaseRound==round},nextDrawDate(latestDrawDate),{page=Page.HOME},{d->round=(round+d).coerceIn(1,latestRound+1);pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
+ Page.CHECK->ResultPage(draw,round,latestRound,lottoReady,loading,resultWord,fav,games.filter{it.purchaseRound==round},nextDrawDate(latestDrawDate),{page=Page.HOME},{d->round=(round+d).coerceIn(1,latestRound+1);pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.ABOUT->AboutPage({page=Page.HOME})
  }
  }}
@@ -165,17 +166,21 @@ private fun prizeFor(g:Game,d:Draw):Pair<Int,Long>? {
  }
 }
 private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA).format(v)+"원"
-@Composable private fun ResultPage(d:Draw?,round:Int,latestRound:Int,loading:Boolean,word:String,fav:List<Game>,purchased:List<Game>,upcomingDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
+@Composable private fun ResultPage(d:Draw?,round:Int,latestRound:Int,ready:Boolean,loading:Boolean,word:String,fav:List<Game>,purchased:List<Game>,upcomingDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  var checkedGroups by remember(round,d?.round){mutableStateOf(emptySet<Int>())}
  val groups=purchased.chunked(5)
  Column(Modifier.fillMaxSize()){
   Header(word,back)
-  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
-   IconButton(onClick={move(-1)},enabled=round>1){Icon(Icons.Default.KeyboardArrowUp,"이전 회차")}
-   Text("제${round}회차",fontSize=20.sp,fontWeight=FontWeight.Bold,color=ink)
-   IconButton(onClick={move(1)},enabled=round<latestRound+1){Icon(Icons.Default.KeyboardArrowDown,"다음 회차")}
+  if(!ready){
+   Text("공식 추첨 회차 정보를 확인하고 있습니다.",Modifier.fillMaxWidth().padding(vertical=22.dp),textAlign=TextAlign.Center,color=Color.Gray)
+  }else{
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){
+    IconButton(onClick={move(-1)},enabled=round>1){Icon(Icons.Default.KeyboardArrowUp,"이전 회차")}
+    Text("제${round}회차",fontSize=20.sp,fontWeight=FontWeight.Bold,color=ink)
+    IconButton(onClick={move(1)},enabled=round<latestRound+1){Icon(Icons.Default.KeyboardArrowDown,"다음 회차")}
+   }
+   Text((if(d!=null)formatDrawDate(d.date) else if(round==latestRound+1)upcomingDate else "추첨 결과 확인 중")+" 추첨",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=Color.Gray,fontSize=14.sp)
   }
-  Text((if(d!=null)formatDrawDate(d.date) else if(round==latestRound+1)upcomingDate else "추첨 결과 확인 중")+" 추첨",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=Color.Gray,fontSize=14.sp)
   if(loading)CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
   if(d!=null){
    Spacer(Modifier.height(10.dp))
@@ -184,7 +189,7 @@ private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA)
   } else if(round>latestRound) {
    Text("아직 추첨 전인 회차입니다.",Modifier.fillMaxWidth().padding(8.dp),textAlign=TextAlign.Center,color=Color.Gray)
   }
-  if(purchased.isEmpty())Text("이 회차에 구매한 게임이 없습니다.",Modifier.fillMaxWidth().padding(14.dp),textAlign=TextAlign.Center,color=Color.Gray)
+  if(ready&&purchased.isEmpty())Text("이 회차에 구매한 게임이 없습니다.",Modifier.fillMaxWidth().padding(14.dp),textAlign=TextAlign.Center,color=Color.Gray)
   else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
    groups.forEachIndexed{groupIndex,group->
     group.forEachIndexed{index,g->
@@ -202,12 +207,43 @@ private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA)
    }
    if(d!=null)Button(onClick={checkedGroups=groups.indices.toSet()},Modifier.fillMaxWidth().padding(top=8.dp,bottom=12.dp)){Text("전체 ${purchased.size}게임 당첨확인")}
   }
-  if(d==null&&!loading&&round<=latestRound)Text("당첨 결과를 불러오지 못했습니다.",Modifier.padding(18.dp),color=Color.Gray)
+  if(ready&&d==null&&!loading&&round<=latestRound)Text("당첨 결과를 불러오지 못했습니다.",Modifier.padding(18.dp),color=Color.Gray)
  }
 }
 private object Lotto{
- suspend fun fetch(req:Int?):Draw?=withContext(Dispatchers.IO){try{val n=req?:latest();val j=JSONObject(URL("https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo="+n).readText());if(j.optString("returnValue")!="success")return@withContext null;Draw(j.getInt("drwNo"),j.getString("drwNoDate"),(1..6).map{j.getInt("drwtNo"+it)},j.getInt("bnusNo"),j.getInt("firstPrzwnerCo"),j.getLong("firstWinamnt"),j.optLong("secondWinamnt"),j.optLong("thirdWinamnt"),j.optLong("fourthWinamnt",50000L),j.optLong("fifthWinamnt",5000L))}catch(_:Exception){null}}
- private fun latest():Int{var lo=1;var hi=2000;while(lo<hi){val mid=(lo+hi+1)/2;val ok=try{JSONObject(URL("https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo="+mid).readText()).optString("returnValue")=="success"}catch(_:Exception){false};if(ok)lo=mid else hi=mid-1};return lo}
+ private const val BASE="https://www.dhlottery.co.kr"
+ private fun request(path:String):JSONObject{
+  val connection=URL(BASE+path).openConnection() as HttpURLConnection
+  try{
+   connection.requestMethod="GET"
+   connection.connectTimeout=5000
+   connection.readTimeout=5000
+   connection.setRequestProperty("Accept","application/json")
+   connection.setRequestProperty("User-Agent","Mozilla/5.0 (Android) EasyLotto645")
+   connection.setRequestProperty("Referer","https://www.dhlottery.co.kr/")
+   val code=connection.responseCode
+   if(code !in 200..299) throw IllegalStateException("HTTP $code")
+   val body=connection.inputStream.bufferedReader(Charsets.UTF_8).use{it.readText()}
+   if(!body.trimStart().startsWith("{")) throw IllegalStateException("Non-JSON response")
+   return JSONObject(body)
+  }finally{connection.disconnect()}
+ }
+ suspend fun fetch(req:Int?):Draw?=withContext(Dispatchers.IO){
+  try{
+   val json=if(req==null)request("/lt645/selectPstLt645Info.do")
+    else request("/lt645/selectPstLt645InfoNew.do?srchDir=center&srchLtEpsd="+req)
+   val list=json.optJSONObject("data")?.optJSONArray("list")?:return@withContext null
+   val item=(0 until list.length()).map{list.optJSONObject(it)}.filterNotNull()
+    .firstOrNull{req==null||it.optInt("ltEpsd")==req}?:return@withContext null
+   val round=item.optInt("ltEpsd")
+   val date=item.optString("ltRflYmd")
+   val nums=(1..6).map{item.optInt("tm"+it+"WnNo")}
+   val bonus=item.optInt("bnsWnNo")
+   if(round<=0||parseDrawDate(date)==null||nums.any{it !in 1..45}||nums.distinct().size!=6||bonus !in 1..45||bonus in nums)return@withContext null
+   Draw(round,date,nums,bonus,item.optInt("rnk1WnNope"),item.optLong("rnk1WnAmt"),
+    item.optLong("rnk2WnAmt"),item.optLong("rnk3WnAmt"),item.optLong("rnk4WnAmt",50000L),item.optLong("rnk5WnAmt",5000L))
+  }catch(_:Exception){null}
+ }
 }
 private fun generate():List<Game>{val ratios=listOf(3 to 3,3 to 3,3 to 3,3 to 3,2 to 4,2 to 4,2 to 4,4 to 2,4 to 2,4 to 2).shuffled();val seen=mutableSetOf<String>();return List(10){i->var ns:List<Int>;do{val r=ratios[i];ns=((1..22).shuffled().take(r.first)+(23..45).shuffled().take(r.second)).sorted()}while(!seen.add(ns.joinToString("-")));Game(ns)}}
 private fun toggle(old:List<Game>,g:Game,round:Int=0)=if(old.any{it.nums==g.nums})old.filterNot{it.nums==g.nums}else old+Game(g.nums,favoriteRound=round)
