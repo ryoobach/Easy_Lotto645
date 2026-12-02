@@ -168,4 +168,4 @@ private fun buyGame(old:List<Game>,g:Game,round:Int):List<Game>{val r=round.coer
 
 private fun parseDrawDate(raw:String)=try{val digits=raw.filter{it.isDigit()};if(digits.length<8)null else SimpleDateFormat("yyyyMMdd",Locale.KOREA).parse(digits.take(8))}catch(_:Exception){null}
 private fun formatDrawDate(raw:String):String=parseDrawDate(raw)?.let{SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(it)}?:raw
-private fun nextDrawDate(raw:String?):String=try{val c=Calendar.getInstance();c.time=parseDrawDate(raw!!)?:return "추첨일 확인 중";c.add(Calendar.DAY_OF_YEAR,7);SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(c.time)}catch(_:Exception){"추첨일 확인 중"}
+private fun nextDrawDate(raw:String?):String { return try { val parsed=raw?.let{parseDrawDate(it)}; if(parsed==null) "추첨일 확인 중" else { val c=Calendar.getInstance(); c.time=parsed; c.add(Calendar.DAY_OF_YEAR,7); SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(c.time) } } catch(_:Exception) { "추첨일 확인 중" } }
