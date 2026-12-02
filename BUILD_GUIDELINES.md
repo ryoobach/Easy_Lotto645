@@ -55,3 +55,5 @@
 - Keep the signing setup and update-compatibility checks in this build standard; do not ask the user to repeat this requirement on future builds.
 - For every completed draw shown in 두근두근 or historical-round browsing, display all six official winning numbers plus the official bonus number (seven balls total). Visually distinguish and label the bonus number; never omit it.
 - In 즐겨찾기, the 구매 marker is temporary for the current upcoming draw only. It automatically disappears after that draw date has passed (or once the official draw advances); keep the favorite itself and the underlying purchase record. Do not carry an expired purchase marker into later rounds.
+
+- Migration caveat: if an already-installed historical APK was signed by a GitHub-hosted runner's temporary debug keystore and that private keystore was not preserved, its signing identity cannot be recreated from the APK. Explain that a one-time uninstall/reinstall may be unavoidable to migrate to the persistent signing key; never promise an in-place update across different signing certificates. Once the persistent key is established, all later versions must update in place.
