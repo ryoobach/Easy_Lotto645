@@ -268,7 +268,8 @@ private fun isPurchaseTagActive(latestDrawDate:String):Boolean {
  val now=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
  return !now.after(target)
 }
-\nprivate fun isSalesOpen():Boolean {
+
+private fun isSalesOpen():Boolean {
  val cal=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
  val day=cal.get(Calendar.DAY_OF_WEEK);val hour=cal.get(Calendar.HOUR_OF_DAY);val minute=cal.get(Calendar.MINUTE)
  val minutes=hour*60+minute
