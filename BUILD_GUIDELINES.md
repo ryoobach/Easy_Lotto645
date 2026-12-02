@@ -17,10 +17,10 @@
 - Never display a default, stale, or placeholder 0회차/1회차. Wait for a valid latest official draw response (round > 0 and valid draw date) before displaying or enabling game generation. If unavailable, show a neutral loading message and disable generation.
 - The target round number is derived from the latest official draw round + 1, and its date is derived from that same official draw date + 7 days. The round/date pair must always represent the same single upcoming Saturday draw.
 - The 뿅뿅 heading is two lines: “제N회차” then “YYYY년 MM월 DD일 추첨”. Show the actual upcoming draw date; do not invent a date or round.
-- 두근두근 opens on the latest completed draw. It supports browsing completed rounds and the one upcoming round only (latest completed + 1), never more distant future rounds.
-- Every 두근두근 round uses the same heading format: “제N회차” then “YYYY년 MM월 DD일 추첨”.
+- 두근두근 opens on exactly the same single upcoming purchasable Saturday draw as 뿅뿅 (latest officially completed round + 1). It supports browsing completed rounds and that one upcoming round only; never show a farther future round. When the official result is published, the default target advances automatically to the new next purchasable round.
+- Every 두근두근 round uses the same heading format: “제N회차” then “YYYY년 MM월 DD일 추첨”. The round heading and date remain fixed while only the purchased-game list below scrolls.
 - For completed rounds show official winning numbers and first-prize per-winner payout. For the one upcoming undrawn round, show neither winning numbers nor prize payout, but do show its purchased games.
-- Each selected round displays only purchase records assigned to that exact round. A purchase made in 뿅뿅 for the upcoming round must appear under that round in 두근두근. Keep purchase records when a new batch is generated or the draw advances.
+- Each selected round displays only purchase records assigned to that exact round. Display purchases in separated groups of five; scroll the list independently while keeping round/date and any completed-draw prize information fixed. A purchase made in 뿅뿅 for the upcoming round must appear under that round in 두근두근. Keep purchase records when a new batch is generated or the draw advances.
 - Date parsing must accept official API dates containing hyphens or dots.
 
 ## Games and purchases
@@ -36,6 +36,9 @@
 - For completed rounds, provide “당첨확인” after each group of up to five games and one overall “전체 N게임 당첨확인” action. Each action checks only its selected group or all purchased games, respectively.
 - Display each checked game's rank and prize amount, or “당첨되지 않았습니다.” Use official draw data and official prize amounts.
 - Do not duplicate a separate purchase-history menu.
+
+## Sales cutoff
+- Enforce official online sales hours in Korea time: 06:00–24:00 Sunday–Friday and 06:00–20:00 Saturday. During the Saturday 20:00–Sunday 06:00 closure (and before daily 06:00 opening), disable game generation and purchase marking and show a clear reopening message. Refresh official draw data periodically so that after results publish, both 뿅뿅 and the default 두근두근 round advance together.
 
 ## Favorites and persistence
 - Favorites remain saved independently of round changes. Hide the favorite marker in the favorites menu; show a purchase marker for a favorite if that combination has been purchased in any round.
