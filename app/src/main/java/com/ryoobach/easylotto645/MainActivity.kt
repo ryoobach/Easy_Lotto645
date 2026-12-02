@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
@@ -41,18 +42,18 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 @Composable private fun App(){
  val ctx=androidx.compose.ui.platform.LocalContext.current; val pref=remember{ctx.getSharedPreferences("lotto645",0)}
  var page by remember{mutableStateOf(Page.HOME)}; var games by remember{mutableStateOf(readGames(pref))}; var fav by remember{mutableStateOf(readFav(pref))}
- var round by remember{mutableIntStateOf(pref.getInt("round",0))}; var draw by remember{mutableStateOf<Draw?>(null)}; var loading by remember{mutableStateOf(false)}; var about by remember{mutableStateOf(false)}
+ var round by remember{mutableIntStateOf(pref.getInt("round",0))}; var latestRound by remember{mutableIntStateOf(pref.getInt("latestRound",pref.getInt("round",0)))}; var draw by remember{mutableStateOf<Draw?>(null)}; var loading by remember{mutableStateOf(false)}; var about by remember{mutableStateOf(false)}
  var greeting by remember{mutableStateOf(greetings.random())}; var spell by remember{mutableStateOf(spells.random())}; var resultWord by remember{mutableStateOf(resultWords.random())}
- LaunchedEffect(Unit){val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null){round=latest.round;draw=latest;pref.edit().putInt("round",latest.round).apply()}}
+ LaunchedEffect(Unit){val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null){round=latest.round;latestRound=latest.round;draw=latest;pref.edit().putInt("round",latest.round).putInt("latestRound",latest.round).apply()}}
  LaunchedEffect(page,round){if(page==Page.CHECK||page==Page.BUY){loading=true;val d=withContext(Dispatchers.IO){Lotto.fetch(if(round==0)null else round)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
  MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFE6A800),background=cream,surface=Color.White)){
  Surface(Modifier.fillMaxSize(),color=cream){Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=17.dp)){
  when(page){
  Page.HOME->Home(greeting,{page=it},{page=Page.ABOUT})
- Page.MAKE->MakePage(games,fav,spell,round+1,{page=Page.HOME},{games=generate();spell=spells.random();writeGames(pref,games)},{g->games=buyGame(games,g,round+1);writeGames(pref,games)},{g->fav=toggle(fav,g,round+1);writeFav(pref,fav)})
- Page.BUY->BuyPage(games,fav,round+1,if(draw?.round==round)draw?.date.orEmpty() else "",{page=Page.HOME},{d->round=(round+d).coerceIn(1,(draw?.round?:round).coerceAtLeast(1));pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,round+1);writeGames(pref,games)},{g->fav=toggle(fav,g,round+1);writeFav(pref,fav)})
- Page.FAV->FavPage(fav,round+1,{page=Page.HOME},{g->games=buyGame(games,g,round+1);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
- Page.CHECK->ResultPage(draw,round,loading,resultWord,fav,games.filter{it.purchaseRound==round},{page=Page.HOME},{d->round=(round+d).coerceIn(1,(draw?.round?:round).coerceAtLeast(1));pref.edit().putInt("round",round).apply();resultWord=resultWords.random()},{g->games=buyGame(games,g,round+1);writeGames(pref,games)},{g->fav=toggle(fav,g,round+1);writeFav(pref,fav)})
+ Page.MAKE->MakePage(games,fav,spell,latestRound+1,{page=Page.HOME},{games=generate();spell=spells.random();writeGames(pref,games)},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
+ Page.BUY->BuyPage(games,fav,round,if(draw?.round==round)draw?.date.orEmpty() else "",{page=Page.HOME},{d->round=(round+d).coerceIn(1,(draw?.round?:round).coerceAtLeast(1));pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
+ Page.FAV->FavPage(fav,latestRound+1,{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
+ Page.CHECK->ResultPage(draw,round,loading,resultWord,fav,games.filter{it.purchaseRound==round},{page=Page.HOME},{d->round=(round+d).coerceIn(1,(draw?.round?:round).coerceAtLeast(1));pref.edit().putInt("round",round).apply();resultWord=resultWords.random()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.ABOUT->AboutPage({page=Page.HOME})
  }
  }}
@@ -77,7 +78,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  }
  Box(Modifier.size(size.dp),contentAlignment=Alignment.Center){
   Image(painter=painterResource(R.drawable.app_icon),contentDescription="로또 당첨 확률 아이콘",modifier=Modifier.fillMaxSize())
-  Text(odds,fontSize=(size*.105f).sp,fontFamily=FontFamily.SansSerif,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp,color=Color(0xFFFFFDF5),style=TextStyle(drawStyle=Stroke(width=3.2f),shadow=Shadow(Color(0xFF35210B),Offset(1.5f,2f),2.5f)))
+  Text(odds,fontSize=(size*.105f).sp,fontFamily=FontFamily(Font(R.font.bungee_regular)),fontWeight=FontWeight.Black,letterSpacing=(-.5).sp,color=Color(0xFFFFFDF5),style=TextStyle(drawStyle=Stroke(width=3.2f),shadow=Shadow(Color(0xFF35210B),Offset(1.5f,2f),2.5f)))
   Text(odds,fontSize=(size*.105f).sp,fontFamily=FontFamily.SansSerif,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp,color=Color(0xFFFFFDF5),style=TextStyle(shadow=Shadow(Color(0xFF35210B),Offset(1.5f,2f),2.5f)))
  }
 }
