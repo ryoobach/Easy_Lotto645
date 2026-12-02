@@ -73,3 +73,6 @@
 
 ## Shared feature-page header spacing
 - Keep the title row compact on 뿅뿅!, 두근두근, and 즐겨찾기. Reduce its vertical padding and back-button footprint so round/date information and game content move upward and sit closer to the title. Apply through the shared Header component to keep all feature pages consistent.
+
+- 두근두근에서 선택 회차에 구매 게임이 없을 때는 “이 회차에 구매한 게임이 없습니다.” 같은 딱딱한 문구 대신 익살스럽고 친근한 무구매 멘트를 보여준다. 미추첨 회차와 추첨 완료 회차의 문구를 구분한다.
+- 구매 게임의 당첨확인 결과에는 기존 등수·당첨금과 함께 등수별 축하 또는 아쉬움의 장난스러운 한마디를 표시한다. 1등부터 5등까지 당첨금에 어울리는 축하 멘트, 꽝에는 가벼운 위로 멘트를 사용한다.
