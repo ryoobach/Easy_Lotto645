@@ -184,7 +184,8 @@ private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA)
   if(loading)CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
   if(d!=null){
    Spacer(Modifier.height(10.dp))
-   Text("당첨번호",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,fontSize=11.sp,color=Color.Gray)\n   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){d.nums.forEach{Ball(it,LOTTO_BALL_SIZE)};Text("+",fontSize=14.sp,fontWeight=FontWeight.Bold,color=Color.Gray);Column(horizontalAlignment=Alignment.CenterHorizontally){Ball(d.bonus,LOTTO_BALL_SIZE);Text("보너스",fontSize=9.sp,color=Color.Gray)}}
+   Text("당첨번호",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,fontSize=11.sp,color=Color.Gray)
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){d.nums.forEach{Ball(it,LOTTO_BALL_SIZE)};Text("+",fontSize=14.sp,fontWeight=FontWeight.Bold,color=Color.Gray);Column(horizontalAlignment=Alignment.CenterHorizontally){Ball(d.bonus,LOTTO_BALL_SIZE);Text("보너스",fontSize=9.sp,color=Color.Gray)}}
    Card(Modifier.fillMaxWidth().padding(vertical=8.dp)){Column(Modifier.fillMaxWidth().padding(11.dp),horizontalAlignment=Alignment.CenterHorizontally){Text("1등 당첨자 1인당 수령액",fontSize=13.sp,color=Color.Gray);Text(if(d.winners>0)money(d.prize) else "집계 중",fontSize=20.sp,color=Color(0xFFB27A00),fontWeight=FontWeight.Bold)}}
   } else if(round>latestRound) {
    Text("아직 추첨 전인 회차입니다.",Modifier.fillMaxWidth().padding(8.dp),textAlign=TextAlign.Center,color=Color.Gray)
@@ -262,7 +263,7 @@ private fun isPurchaseTagActive(upcomingRound:Int,latestDrawDate:String):Boolean
  val latestDate=parseDrawDate(latestDrawDate)?:return false
  val target=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
  target.time=latestDate
- target.add(Calendar.DAY_OF_YEAR,7*(upcomingRound - 0.coerceAtLeast(0) - (upcomingRound-1)))
+ target.add(Calendar.DAY_OF_YEAR,7)
  target.set(Calendar.HOUR_OF_DAY,23);target.set(Calendar.MINUTE,59);target.set(Calendar.SECOND,59);target.set(Calendar.MILLISECOND,999)
  val now=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
  return !now.after(target)
