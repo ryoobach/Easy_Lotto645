@@ -95,7 +95,7 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
  val bought=gs.filter{it.bought};val shown=round
  Column(Modifier.fillMaxSize()){Header("구매 이력",back);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){IconButton(onClick={move(-1)},enabled=shown>1){Icon(Icons.Default.KeyboardArrowUp,"이전 회차")};Text("제$shown회 구매 내역",fontSize=19.sp,fontWeight=FontWeight.Bold);IconButton(onClick={move(1)},enabled=shown<(rounds.maxOrNull()?:round)){Icon(Icons.Default.KeyboardArrowDown,"다음 회차")}}
  val list=bought.filter{it.purchaseRound==shown};if(list.isEmpty())Text("이 회차의 구매 내역이 없습니다.",Modifier.fillMaxWidth().padding(20.dp),textAlign=TextAlign.Center,color=Color.Gray)
- Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){list.forEachIndexed{i,g->GameRow(i+1,g,{buy(g)},{favorite(g)}){}}}
+ Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){list.forEachIndexed{i,g->GameRow(i+1,g,{buy(g)},{favorite(g)},{})}}
  Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun FavPage(gs:List<Game>,back:()->Unit,buy:(Game)->Unit,remove:(Game)->Unit){
@@ -119,4 +119,5 @@ private fun toggle(old:List<Game>,g:Game)=if(old.any{it.nums==g.nums})old.filter
 private fun readGames(p:android.content.SharedPreferences):List<Game> =try{val a=org.json.JSONArray(p.getString("games","[]"));(0 until a.length()).map{i->val o=a.getJSONObject(i);val oldBought=o.optBoolean("b");Game((1..6).map{o.getInt("n"+it)},o.optInt("r",if(oldBought)p.getInt("round",0) else 0),o.optLong("at",0L))}}catch(_:Exception){emptyList()}
 private fun writeGames(p:android.content.SharedPreferences,g:List<Game>){val a=org.json.JSONArray();g.forEach{val o=JSONObject();it.nums.forEachIndexed{i,n->o.put("n"+(i+1),n)};o.put("r",it.purchaseRound);o.put("at",it.purchasedAt);a.put(o)};p.edit().putString("games",a.toString()).apply()}
 private fun readFav(p:android.content.SharedPreferences):List<Game> =try{val a=org.json.JSONArray(p.getString("fav","[]"));(0 until a.length()).map{i->val o=a.getJSONObject(i);Game((1..6).map{o.getInt("n"+it)})}}catch(_:Exception){emptyList()}
-private fun writeFav(p:android.content.SharedPreferences,g:List<Game>){val a=org.json.JSONArray();g.forEach{val o=JSONObject();it.nums.forEachIndexed{i,n->o.put("n"+(i+1),n)};a.put(o)};p.edit().putString("fav",a.toString()).apply()}\nprivate fun buyGame(old:List<Game>,g:Game,round:Int):List<Game>{val r=round.coerceAtLeast(1);if(old.any{it.nums==g.nums&&it.purchaseRound==r})return old;return old+Game(g.nums,r,System.currentTimeMillis())}
+private fun writeFav(p:android.content.SharedPreferences,g:List<Game>){val a=org.json.JSONArray();g.forEach{val o=JSONObject();it.nums.forEachIndexed{i,n->o.put("n"+(i+1),n)};a.put(o)};p.edit().putString("fav",a.toString()).apply()}
+private fun buyGame(old:List<Game>,g:Game,round:Int):List<Game>{val r=round.coerceAtLeast(1);if(old.any{it.nums==g.nums&&it.purchaseRound==r})return old;return old+Game(g.nums,r,System.currentTimeMillis())}
