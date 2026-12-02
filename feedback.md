@@ -5,13 +5,15 @@ This file is the current authoritative summary. If older requirements conflict, 
 - Home has exactly three equal menus: 뿅뿅!, 두근두근, 즐겨찾기. Remove the separate 구매 이력 menu.
 - 뿅뿅 shows only the one next purchasable Saturday draw, with “제N회차” and “YYYY년 MM월 DD일 추첨”. The number is latest official draw round + 1 and the date is that same draw date + 7 days. Never show 0회차, 1회차 placeholders, stale values, or a farther future round. Wait for valid official round/date data before enabling generation. Generate ten games for that one round only. Keep a purchased game visible in the current batch with its 구매 marker.
 - Long-press a generated game to mark it purchased. Save it under the exact upcoming draw round. Preserve purchase records when generating new batches and after the draw advances.
-- 두근두근 initially shows the latest completed draw, and lets the user move through past rounds and the single upcoming undrawn round (latest completed + 1). Do not expose farther future rounds.
+- 두근두근 initially shows exactly the same one upcoming purchasable draw as 뿅뿅 (latest officially completed draw + 1), with no winning numbers or prize amount until results are published. It lets the user move through past completed rounds and that one upcoming round only; never expose farther future rounds. When the official result publishes, refresh and advance both menus together.
 - Every 두근두근 round shows “제N회차” and “YYYY년 MM월 DD일 추첨”. Completed rounds show official winning numbers and first-prize per-winner payout; the upcoming round shows neither until the draw result is published.
-- Under the round details, show only the user's purchases for that selected round, including purchases for the upcoming round. Add visual separation after each five games.
-- On completed rounds, offer a 당첨확인 action after each group of up to five games and a full-list action at the bottom. Show each game's rank and payout, or that it did not win. Upcoming undrawn round has no 당첨확인 action.
+- Under the round details, show only the user's purchases for that selected round, including purchases for the upcoming round. Add visual separation after each five games. The round/date and completed-round prize details stay fixed while only the purchased-game list scrolls.
+- On completed rounds, show first-prize per-winner payout under the round/date, then offer a 당첨확인 action after each group of up to five games and a full-list action at the bottom. Show each game's rank and payout, or that it did not win. Upcoming undrawn round has no 당첨확인 action.
 - Icon animation starts from the canonical icon's original 8,145,060 lettering, uses the bundled Bungee POP-style font, is substantially larger and finishes with one large “1” in the same lower icon area. Preserve the top numeral and original artwork.
 - Three menus only; no separate purchase-history page.
 - Exact creator credit: Ryoo Jaesang & 최피디. App title Easy Lotto645. Use canonical icon.png for launcher/home/About.
 - Generate ten unique six-number combinations from 1–45 per action, with low/high ratios 3:3, 2:4, 4:2. Official ball colors and 41dp ball size remain consistent. Keep all six balls on one line and add a gap after every five games.
 - Favorites remain independent from purchase records; a favorite shows 구매 if bought in any round.
 - Version/artifact labels match. Increase version only after successful builds; failed attempts do not consume a version.
+
+- Respect Korea online sales hours: Sunday–Friday 06:00–24:00, Saturday 06:00–20:00. Disable game generation and purchase marking during closure and show when sales reopen. Refresh official draw data periodically so both menus advance together after the official result is published.
