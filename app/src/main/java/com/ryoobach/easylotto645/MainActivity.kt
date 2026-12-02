@@ -38,13 +38,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var round by remember{mutableIntStateOf(pref.getInt("round",0))}; var draw by remember{mutableStateOf<Draw?>(null)}; var loading by remember{mutableStateOf(false)}; var about by remember{mutableStateOf(false)}
  var greeting by remember{mutableStateOf(greetings.random())}; var spell by remember{mutableStateOf(spells.random())}; var resultWord by remember{mutableStateOf(resultWords.random())}
  LaunchedEffect(Unit){val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null){round=latest.round;draw=latest;pref.edit().putInt("round",latest.round).apply()}}
- LaunchedEffect(page,round){if(page==Page.CHECK){loading=true;val d=withContext(Dispatchers.IO){Lotto.fetch(if(round==0)null else round)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
+ LaunchedEffect(page,round){if(page==Page.CHECK||page==Page.BUY){loading=true;val d=withContext(Dispatchers.IO){Lotto.fetch(if(round==0)null else round)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
  MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFE6A800),background=cream,surface=Color.White)){
  Surface(Modifier.fillMaxSize(),color=cream){Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=17.dp)){
  when(page){
  Page.HOME->Home(greeting,{page=it},{page=Page.ABOUT})
  Page.MAKE->MakePage(games,fav,spell,{page=Page.HOME},{games=generate();spell=spells.random();writeGames(pref,games)},{g->buyGame(games,g,round).also{games=it;writeGames(pref,it)}},{g->fav=toggle(fav,g);writeFav(pref,fav)})
- Page.BUY->BuyPage(games,fav,round,{page=Page.HOME},{d->round=(round+d).coerceIn(1,(draw?.round?:round).coerceAtLeast(1));pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,round);writeGames(pref,games)},{g->fav=toggle(fav,g);writeFav(pref,fav)})
+ Page.BUY->BuyPage(games,fav,round,draw?.date.orEmpty(),{page=Page.HOME},{d->round=(round+d).coerceIn(1,(draw?.round?:round).coerceAtLeast(1));pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,round);writeGames(pref,games)},{g->fav=toggle(fav,g);writeFav(pref,fav)})
  Page.FAV->FavPage(fav,{page=Page.HOME},{g->games=buyGame(games,g,round);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
  Page.CHECK->ResultPage(draw,round,loading,resultWord,fav,games.filter{it.purchaseRound==round},{page=Page.HOME},{d->round=(round+d).coerceIn(1,(draw?.round?:round).coerceAtLeast(1));pref.edit().putInt("round",round).apply();resultWord=resultWords.random()},{g->games=buyGame(games,g,round);writeGames(pref,games)},{g->fav=toggle(fav,g);writeFav(pref,fav)})
  Page.ABOUT->AboutPage({page=Page.HOME})
@@ -82,7 +82,7 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
 @Composable private fun GameRow(i:Int,g:Game,onBuy:()->Unit,onFavorite:()->Unit,onDelete:()->Unit={},favoriteMode:Boolean=false,compact:Boolean=false,isFavorite:Boolean=false){
  var menu by remember{mutableStateOf(false)}
  Box(Modifier.fillMaxWidth().combinedClickable(onClick={},onLongClick={menu=true})){
-  Card(Modifier.fillMaxWidth().padding(vertical=3.dp),shape=RoundedCornerShape(15.dp)){Row(Modifier.fillMaxWidth().padding(9.dp),verticalAlignment=Alignment.CenterVertically){Text("%02d".format(i),fontSize=if(compact)10.sp else 13.sp,fontWeight=FontWeight.Bold,color=Color(0xFF80622B));if(g.bought)Text("구매완료",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFF2D7B3D));if(isFavorite)Text("♥ 즐겨찾기",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFFD04B63));Spacer(Modifier.weight(1f));Row(Modifier.weight(5f),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){g.nums.forEach{Ball(it,41)}}}}
+  Card(Modifier.fillMaxWidth().padding(vertical=0.dp),shape=RoundedCornerShape(15.dp)){Row(Modifier.fillMaxWidth().padding(2.dp),verticalAlignment=Alignment.CenterVertically){Text("%02d".format(i),fontSize=if(compact)10.sp else 13.sp,fontWeight=FontWeight.Bold,color=Color(0xFF80622B));if(g.bought)Text("구매완료",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFF2D7B3D));if(isFavorite)Text("♥ 즐겨찾기",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFFD04B63));Spacer(Modifier.weight(1f));Row(Modifier.weight(5f),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){g.nums.forEach{Ball(it,41)}}}}
   DropdownMenu(expanded=menu,onDismissRequest={menu=false}){
    DropdownMenuItem(text={Text("구매")},onClick={menu=false;onBuy()})
    DropdownMenuItem(text={Text(if(favoriteMode)"즐겨찾기 삭제" else "즐겨찾기")},onClick={menu=false;if(favoriteMode)onDelete() else onFavorite()})
@@ -92,7 +92,7 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
 @Composable private fun MakePage(gs:List<Game>,fav:List<Game>,spell:String,back:()->Unit,make:()->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text(spell+"  새 번호 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){gs.take(10).forEachIndexed{i,g->GameRow(i+1,g,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums})}};Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
-@Composable private fun BuyPage(gs:List<Game>,fav:List<Game>,round:Int,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
+@Composable private fun BuyPage(gs:List<Game>,fav:List<Game>,round:Int,drawDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  val bought=gs.filter{it.bought};val shown=round
  Column(Modifier.fillMaxSize()){Header("구매 이력",back);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){IconButton(onClick={move(-1)},enabled=shown>1){Icon(Icons.Default.KeyboardArrowUp,"이전 회차")};Text("제${shown}회 구매 내역",fontSize=19.sp,fontWeight=FontWeight.Bold);IconButton(onClick={move(1)},enabled=true){Icon(Icons.Default.KeyboardArrowDown,"다음 회차")}}
  val list=bought.filter{it.purchaseRound==shown};if(list.isEmpty())Text("이 회차의 구매 내역이 없습니다.",Modifier.fillMaxWidth().padding(20.dp),textAlign=TextAlign.Center,color=Color.Gray)
