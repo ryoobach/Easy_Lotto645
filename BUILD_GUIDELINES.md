@@ -1,33 +1,41 @@
-# Easy Lotto645 Build Guidelines
-- Android app; package com.ryoobach.easylotto645; app name Easy Lotto645.
-- Version labels must match. Increment only after successful builds; failed builds do not consume a version.
-- Use the repository-root `icon.png` as the single canonical app icon. Copy the exact binary to `app/src/main/res/drawable-nodpi/app_icon.png` and use this same resource for the launcher icon, home icon, and About app mark. Do not substitute or redraw it. Keep any previous artwork under a different resource name.
-- Exact credit: Ryoo Jaesang & 최피디. Place the previously approved JS + ChatGPT creator logo (`js_logo.png`, sourced from `ryoobach/build_standard`) immediately before the creator names. This creator mark is distinct from the app icon. Never append 공동제작.
-- Home icon animation: use the canonical `icon.png` app icon and animate the denominator inside the ball from 8,145,060 down to 1 using the bundled Bungee POP-style font with an outline. The icon is not replaced by a separate splash screen.
-- Home: original icon with in-ball animated odds, Easy Lotto645 title, version immediately below title, four equal menu cards without repeated app icons or app titles, and bottom footer with original icon + exact creator credit.
-- Generate 10 unique games per action, six unique numbers 1–45. Mix low/high 1–22 vs 23–45 ratios 3:3, 2:4, 4:2. Show all 10 games on one screen without scrolling.
-- All lottery balls have the same 41dp diameter in every menu, including bonus balls. Every six-ball combination stays on one line. Insert a small vertical gap after every fifth game in all game lists.
-- Official ball colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green.
-- Long-press any combination in 뿅뿅!, 구매 이력, or 두근두근: popup actions 구매 and 즐겨찾기. In 즐겨찾기: 구매 and 즐겨찾기 삭제; do not offer adding it to favorites again. Status markers occupy a fixed two-line column (구매 above 즐겨찾기), and are scoped to the active/upcoming draw round so they clear when the round changes. Hide the 구매 marker in 구매 이력 and 두근두근; hide the 즐겨찾기 marker in 즐겨찾기.
-- Purchase action records combination, purchase date/time, and the upcoming draw round (latest official round + 1), regardless of which historical round is being viewed. Purchase history defaults to the latest official draw round and allows browsing rounds. Do not show a redundant 구매 marker in 구매 이력 or 두근두근 because those rows are already purchased. Favorites remain independent from purchase records.
-- 두근두근 defaults to latest official draw. Show winning numbers and bonus above; purchased combinations for selected round below in a scrollable list, with match count and prize rank. If no purchases exist, show only official winning and bonus numbers.
-- Historical results show selected round/date, six numbers, bonus, first-prize winner count, and per-winner payout; show 집계 중 until official payout is available.
-- Persist generated games, purchases, and favorites locally. No QR/OCR/ticket scanning or automatic purchase.
+# Easy Lotto645 — authoritative build and product requirements
 
-- 뿅뿅 generation action label includes the upcoming draw round and reads `제N회 회차정보 10게임 만들기`; purchased games show 구매 marker.
-- 구매 이력 shows only purchased games for the selected round, hides 구매 marker, and allows favorite action/marker.
-- 행운왔니 (두근두근) shows only the latest official draw: round, draw date, first-prize per-winner payout (total first-prize pool divided by winner count), then that round's purchased games. Do not show round navigation or redundant purchase markers; favorite markers are allowed. Insert a gap after every five games.
-- 즐겨찾기 hides favorite markers and shows 구매 marker whenever a saved favorite combination has been purchased, regardless of purchase round.
+## Identity and build
+- Android app name: Easy Lotto645; repository: ryoobach/Easy_Lotto645.
+- Exact credit: Ryoo Jaesang & 최피디. Never add “공동제작”.
+- Use repository-root icon.png as the canonical app icon; copy its exact binary to app/src/main/res/drawable-nodpi/app_icon.png. Keep the approved JS + ChatGPT creator logo distinct from the app icon.
+- Home icon animation replaces the original lower denominator lettering in-place. Begin at 8,145,060, count down to a single large “1”, using the bundled Bungee POP-style font with a clear outline. Preserve the original upper numeral and artwork; no tiny fraction overlay.
+- Keep all version labels and APK artifact names synchronized. Increment only after a successful build; failed builds do not consume a version.
 
-- The home app-icon number animation must replace the icon's original lower `8,145,060` lettering in-place, using the Bungee POP font at a large, adaptive size. Do not overlay a tiny fraction across the icon. The final display is `1/1` in the lower number area while preserving the top `1` and the icon artwork.
+## Home
+- Three equal menu cards only: 뿅뿅!, 두근두근, 즐겨찾기. The separate 구매 이력 menu has been removed.
+- Show Easy Lotto645 title, version below it, and footer with creator logo + exact credit.
 
+## Round rules
+- Use official Lotto 6/45 draw data and the latest officially completed draw as the source of truth.
+- 뿅뿅 always targets exactly one round: the next upcoming purchasable draw (latest completed round + 1). Never generate games for past rounds or rounds further in the future.
+- The 뿅뿅 heading is two lines: “제N회차” then “YYYY년 MM월 DD일 추첨”. Show the actual upcoming draw date; do not invent a date or round.
+- 두근두근 opens on the latest completed draw. It supports browsing completed rounds and the one upcoming round only (latest completed + 1), never more distant future rounds.
+- Every 두근두근 round uses the same heading format: “제N회차” then “YYYY년 MM월 DD일 추첨”.
+- For completed rounds show official winning numbers and first-prize per-winner payout. For the one upcoming undrawn round, show neither winning numbers nor prize payout, but do show its purchased games.
+- Each selected round displays only purchase records assigned to that exact round. A purchase made in 뿅뿅 for the upcoming round must appear under that round in 두근두근. Keep purchase records when a new batch is generated or the draw advances.
+- Date parsing must accept official API dates containing hyphens or dots.
 
-- 2026-12-02 latest clarification: In 뿅뿅!, long-press a generated game and choose 구매; show the 구매 marker on that same displayed combination and persist a purchase record under the upcoming draw round so it appears in that round in 구매 이력. Generating a fresh batch must preserve all existing purchase records.
-- 2026-12-02 latest clarification: The first screen of every menu except 즐겨찾기 defaults to the latest official draw round (뿅뿅! labels the upcoming purchase round as latest official round + 1). 두근두근 fetches/displays only the latest official draw, with round, date, the six winning numbers, and first-prize payout per winner; below, show only the user's purchased combinations for that round, with a small gap after every five games. Do not show the bonus ball, prize-rank/match annotations, or round navigation on this screen.
-- 2026-12-02 icon confirmation: finish the icon number animation with a large, clearly legible `1/1` in the lower number area.
+## Games and purchases
+- Generate 10 combinations per action; each combination has six unique numbers from 1–45; no duplicate combinations within a batch.
+- Mix low/high numbers 1–22 and 23–45 using 3:3, 2:4, and 4:2 ratios.
+- Show all ten newly generated combinations together; a purchased game remains visible in the current batch with its 구매 marker.
+- Long-press a game to choose 구매 or 즐겨찾기. Persist purchase timestamp and exact target draw round. Favorites are independent of purchases.
+- All lotto balls are 41dp and use official colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green. Keep six balls on one line and add a small gap after every five games.
 
+## 두근두근 and prize checks
+- Show the selected round/date, and for completed rounds the six winning numbers and first-prize amount per winner.
+- Below, show all games purchased for that round, including upcoming undrawn round purchases. Keep groups of five visually separated.
+- For completed rounds, provide “당첨확인” after each group of up to five games and one overall “전체 N게임 당첨확인” action. Each action checks only its selected group or all purchased games, respectively.
+- Display each checked game's rank and prize amount, or “당첨되지 않았습니다.” Use official draw data and official prize amounts.
+- Do not duplicate a separate purchase-history menu.
 
-- 2026-12-02 round/date clarification: 뿅뿅 shows the upcoming undrawn draw round (latest official round + 1), with title "제N회 10게임 만들기" and the upcoming draw date. 구매 이력 opens by default on the latest undrawn/upcoming round, not the latest completed draw; round navigation remains available. 두근두근 opens on the latest officially drawn round only. Display dates in Korean yyyy년 MM월 dd일 format.
-
-- 2026-12-02 correction: Home icon animation begins with the canonical icon's original denominator 8,145,060, uses the POP-style bundled display face (Bungee-Regular), counts down smoothly, and ends with a large single "1" (not "1/1").
-- 2026-12-02 round defaults: 뿅뿅 and 구매 이력 both default to the latest undrawn/upcoming round; 두근두근 defaults to the latest officially drawn round. All screens that show round information use the same two-line heading: "제N회" and "YYYY년 MM월 DD일 추첨". Ensure date parsing accepts official API date strings with dots as well as hyphens.
+## Favorites and persistence
+- Favorites remain saved independently of round changes. Hide the favorite marker in the favorites menu; show a purchase marker for a favorite if that combination has been purchased in any round.
+- Persist generated games, purchase records, and favorites locally.
+- No QR/OCR/ticket scanning or automatic purchase.

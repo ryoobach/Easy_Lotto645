@@ -18,9 +18,9 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Easy_Lotto645_v1.12.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Easy_Lotto645_v1.13.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Easy_Lotto645_Android_v1.12
-          path: Easy_Lotto645_v1.12.apk
+          name: Easy_Lotto645_Android_v1.13
+          path: Easy_Lotto645_v1.13.apk
           if-no-files-found: error
