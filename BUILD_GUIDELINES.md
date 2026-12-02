@@ -1,0 +1,12 @@
+# Easy Lotto645 Build Guidelines
+- Android app; package com.ryoobach.easylotto645; app name Easy Lotto645.
+- Version labels must match. Increment only after successful builds; failed builds do not consume a version.
+- User-approved original app icon must be used unchanged for launcher and in-app branding. The exact original image asset is not in this empty repository yet; current L logo is temporary and must be replaced, not treated as final.
+- Exact credit: Ryoo Jaesang & 최피디. Never append 공동제작.
+- Home header: large icon + large Easy Lotto645 only; omit fraction, 로또 6/45, 1등 확률. Four equal menu cards each use identical small icon and title.
+- Four menus: 뿅뿅!, 구매, 두근두근, 즐겨찾기. Random playful greeting/action phrases.
+- Generate 10 games, six unique numbers 1–45. Mix low/high 1–22 vs 23–45 ratios 3:3, 2:4, 4:2. No duplicate combinations.
+- Official ball colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green.
+- Favorites are individual combinations. User manually marks purchased games; only purchased games are eligible for result comparison. No QR/OCR/scanning.
+- Results default latest official round. Round number has previous/next controls. Show selected round, date, six numbers, bonus, 1st winner count, per-winner payout; show 집계 중 until official payout is available.
+- Persist generated games and favorites locally.

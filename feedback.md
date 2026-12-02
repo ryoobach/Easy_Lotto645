@@ -1,0 +1,13 @@
+# Feedback / Agreed Requirements
+- Android app Easy Lotto645 in ryoobach/Easy_Lotto645.
+- Use the already-approved original glossy yellow/orange lottery-ball icon unchanged. Its exact image file still needs to be added; temporary logo must be replaced.
+- Home: large icon + large Easy Lotto645 only; remove fraction, 로또 6/45, 1등 확률. Warm yellow rounded-card look.
+- Four identical-layout cards with small same icon and Easy Lotto645 title: 뿅뿅!, 구매, 두근두근, 즐겨찾기.
+- Random greeting: 자~ 행운아, 나와라! / 오늘은 대박 나는 날! / 복덩이 번호 출동! / 1등아, 기다려라! / 두근두근, 행운 발사! / 오늘의 행운은 내 것!
+- Random generation words: 뿅! / 뿅뿅! / 얍얍! / 뾰로롱~ / 뚝딱! / 뿌슝! / 뿌잉뿌잉 / 짠짠! / 슝슝! / 호잇!
+- Random result words: 대박! / 잭팟! / 두근두근 / 행운왔니? / 당첨됐나? / 심봤다! / 까꿍! / 와르르! / 터졌다! / 대박확인!
+- Generate 10 unique combinations per action, six distinct numbers 1–45; mix low/high 3:3, 2:4, 4:2. Official ball color bands.
+- Favorites store one combination at a time and can be toggled from generation and purchase screens.
+- User manually marks purchased games at retail terminal; only purchased games checked. No QR/OCR/ticket scanning.
+- Historical results default latest; selected round number has previous/next controls. Show date, six numbers, bonus, 1st winner count, per-winner payout; if not ready show 집계 중.
+- Credit exactly Ryoo Jaesang & 최피디.
