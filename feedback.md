@@ -1,13 +1,15 @@
 # Feedback / Agreed Requirements
 - Android app Easy Lotto645 in ryoobach/Easy_Lotto645.
-- Use the already-approved original glossy yellow/orange lottery-ball icon unchanged. Its exact image file still needs to be added; temporary logo must be replaced.
-- Home: large icon + large Easy Lotto645 only; remove fraction, 로또 6/45, 1등 확률. Warm yellow rounded-card look.
-- Four identical-layout cards with small same icon and Easy Lotto645 title: 뿅뿅!, 구매, 두근두근, 즐겨찾기.
-- Random greeting: 자~ 행운아, 나와라! / 오늘은 대박 나는 날! / 복덩이 번호 출동! / 1등아, 기다려라! / 두근두근, 행운 발사! / 오늘의 행운은 내 것!
-- Random generation words: 뿅! / 뿅뿅! / 얍얍! / 뾰로롱~ / 뚝딱! / 뿌슝! / 뿌잉뿌잉 / 짠짠! / 슝슝! / 호잇!
-- Random result words: 대박! / 잭팟! / 두근두근 / 행운왔니? / 당첨됐나? / 심봤다! / 까꿍! / 와르르! / 터졌다! / 대박확인!
-- Generate 10 unique combinations per action, six distinct numbers 1–45; mix low/high 3:3, 2:4, 4:2. Official ball color bands.
-- Favorites store one combination at a time and can be toggled from generation and purchase screens.
-- User manually marks purchased games at retail terminal; only purchased games checked. No QR/OCR/ticket scanning.
-- Historical results default latest; selected round number has previous/next controls. Show date, six numbers, bonus, 1st winner count, per-winner payout; if not ready show 집계 중.
-- Credit exactly Ryoo Jaesang & 최피디.
+- Keep app version and artifact names synchronized; increment version only after successful builds.
+- Use the exact user-approved original lottery-ball icon image unchanged everywhere: Android launcher, splash, home, menu cards, and About/creator label. Asset is in Library as "희박한 당첨 확률 로또공.webp" and still needs binary integration into Android resources.
+- Creator line exactly "Ryoo Jaesang & 최피디"; always put the app icon before the names; never append 공동제작.
+- Splash fraction animation: 1 / 8,145,060 -> 1 / 5 -> 1 / 1, then "오늘은 내가 1등!".
+- Home has four equally sized menu cards: 뿅뿅!, 구매 이력, 두근두근, 즐겨찾기. Each card uses same icon and small Easy Lotto645 title. Home header is large icon + Easy Lotto645 only.
+- 뿅뿅 generates 10 unique six-number combinations per action, numbers 1–45, low/high mix 3:3, 2:4, 4:2; all ten must fit on one screen.
+- Long-press combinations in 뿅뿅!, 구매 이력, 두근두근 to show 구매 and 즐겨찾기. In 즐겨찾기 show 구매 and 즐겨찾기 삭제.
+- Purchase history stores each purchased combination, purchase timestamp, and associated draw round. Purchase records and favorites are separate collections; one combination may be in both.
+- 구매 이력 opens on latest draw round and allows round-by-round navigation.
+- 두근두근 opens on latest draw round. Winning numbers and bonus appear at top; purchased games for that round appear below in a scrollable list with match count and rank. If no purchases exist, show only latest official winning and bonus numbers.
+- Historical draw display includes round, date, six winning numbers, bonus, first-prize winner count and per-winner payout; pending official payout displays 집계 중.
+- Official ball colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green.
+- No QR, OCR, ticket scanning, or automatic purchase.
