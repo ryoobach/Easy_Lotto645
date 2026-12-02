@@ -95,6 +95,7 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
 @Composable private fun BuyPage(gs:List<Game>,fav:List<Game>,round:Int,drawDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  val bought=gs.filter{it.bought};val shown=round
  Column(Modifier.fillMaxSize()){Header("구매 이력",back);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){IconButton(onClick={move(-1)},enabled=shown>1){Icon(Icons.Default.KeyboardArrowUp,"이전 회차")};Text("제${shown}회 구매 내역",fontSize=19.sp,fontWeight=FontWeight.Bold);IconButton(onClick={move(1)},enabled=true){Icon(Icons.Default.KeyboardArrowDown,"다음 회차")}}
+ Text(if(drawDate.isBlank())"추첨일 확인 중" else drawDate,Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=Color.Gray,fontSize=13.sp)
  val list=bought.filter{it.purchaseRound==shown};if(list.isEmpty())Text("이 회차의 구매 내역이 없습니다.",Modifier.fillMaxWidth().padding(20.dp),textAlign=TextAlign.Center,color=Color.Gray)
  Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){list.forEachIndexed{i,g->GameRow(i+1,g,{buy(g)},{favorite(g)},{},isFavorite=fav.any{it.nums==g.nums})}}
  Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
