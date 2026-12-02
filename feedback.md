@@ -19,3 +19,11 @@ This file is the current authoritative summary. If older requirements conflict, 
 - Respect Korea online sales hours: Sunday–Friday 06:00–24:00, Saturday 06:00–20:00. Disable game generation and purchase marking during closure and show when sales reopen. Refresh official draw data periodically so both menus advance together after the official result is published.
 - Completed-round results display seven numbers: six official winning numbers plus a clearly distinguished and labelled bonus number.
 - In 즐겨찾기, show the 구매 marker only while the purchase belongs to the current upcoming round and its scheduled draw date has not passed. After the draw date, automatically hide/reset that marker while preserving the favorite and historical purchase record.
+
+
+## UI refinements (2026-12-03)
+- On 뿅뿅, reduce the width of “10게임 만들기” and place “일괄 구매” immediately beside it. Bulk purchase marks all ten currently displayed generated games as purchased for the current upcoming draw.
+- Tapping the individual “구매” action toggles that game's purchase state: if it is already marked purchased for the same draw, selecting 구매 again cancels/removes that purchase mark; otherwise it marks the game purchased. Persist the change.
+- The three main pages (뿅뿅!, 두근두근, 즐겨찾기) must support horizontal page-swipe navigation, not only separate menu taps. Keep the current page content and data intact while swiping.
+- Display the development date immediately before the version number, e.g. “개발일 2026.12.03 · 버전 1.20”, on the home and app-information screens.
+- Move the creator icon/credit row slightly upward on the home screen and show the same creator icon and exact “Ryoo Jaesang & 최피디” credit in a consistent footer on every page.
