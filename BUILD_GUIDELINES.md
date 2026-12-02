@@ -44,3 +44,12 @@
 - Favorites remain saved independently of round changes. Hide the favorite marker in the favorites menu; show a purchase marker for a favorite if that combination has been purchased in any round.
 - Persist generated games, purchase records, and favorites locally.
 - No QR/OCR/ticket scanning or automatic purchase.
+
+## Android update/install compatibility (mandatory)
+- Every distributed APK must install as an in-place update over the previously distributed app. Users must never be instructed to uninstall the existing app for a normal version update.
+- Keep `applicationId` exactly `com.ryoobach.easylotto645` across all builds. Do not change the package ID, signing certificate, or signing key between versions.
+- Do not distribute APKs signed with the runner-generated Android debug keystore. GitHub-hosted runners are clean between jobs, so their automatically generated debug keystores can differ and Android will reject an update over an APK signed with a different certificate.
+- Create/use one persistent Android signing keystore for the app and store the keystore and passwords only in GitHub Actions Secrets (never commit the keystore, passwords, or private key to the repository). Configure Gradle/GitHub Actions to sign every distributed APK with that same key. Keep the key securely backed up; losing or replacing it breaks future in-place updates.
+- Before publishing an APK, verify that its package/application ID matches the app and that its signing-certificate SHA-256 fingerprint matches the established signing certificate. Also verify that `versionCode` is greater than the installed/released version and that the APK installs as an update without uninstalling or clearing app data.
+- If the signing certificate used by an already-installed historical APK cannot be recovered or is not the persistent key, clearly identify that one-time compatibility limitation before release. Do not claim seamless update compatibility until the signature match has been verified. After migration to the persistent key, preserve that key for every subsequent build.
+- Keep the signing setup and update-compatibility checks in this build standard; do not ask the user to repeat this requirement on future builds.
