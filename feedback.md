@@ -3,13 +3,14 @@
 - Keep app version and artifact names synchronized; increment version only after successful builds.
 - Use the exact user-approved original lottery-ball icon image unchanged everywhere: Android launcher, splash, home, menu cards, and About/creator label. Asset is in Library as "희박한 당첨 확률 로또공.webp" and still needs binary integration into Android resources.
 - Creator line exactly "Ryoo Jaesang & 최피디"; always put the app icon before the names; never append 공동제작.
-- Splash fraction animation: 1 / 8,145,060 -> 1 / 5 -> 1 / 1, then "오늘은 내가 1등!".
-- Home has four equally sized menu cards: 뿅뿅!, 구매 이력, 두근두근, 즐겨찾기. Each card uses same icon and small Easy Lotto645 title. Home header is large icon + Easy Lotto645 only.
+- On the existing four-menu home screen, animate the fraction inside the original lottery ball icon from 1 / 8,145,060 to 1 / 5 to 1 / 1 in bold POP-style lettering; no separate splash screen or separate fraction text.
+- Home has four equally sized menu cards: 뿅뿅!, 구매 이력, 두근두근, 즐겨찾기. No repeated app icon or app name inside cards. Show version below app title and original icon + creator credit at the bottom.
 - 뿅뿅 generates 10 unique six-number combinations per action, numbers 1–45, low/high mix 3:3, 2:4, 4:2; all ten must fit on one screen.
 - Long-press combinations in 뿅뿅!, 구매 이력, 두근두근 to show 구매 and 즐겨찾기. In 즐겨찾기 show 구매 and 즐겨찾기 삭제.
 - Purchase history stores each purchased combination, purchase timestamp, and associated draw round. Purchase records and favorites are separate collections; one combination may be in both.
 - 구매 이력 opens on latest draw round and allows round-by-round navigation.
 - 두근두근 opens on latest draw round. Winning numbers and bonus appear at top; purchased games for that round appear below in a scrollable list with match count and rank. If no purchases exist, show only latest official winning and bonus numbers.
 - Historical draw display includes round, date, six winning numbers, bonus, first-prize winner count and per-winner payout; pending official payout displays 집계 중.
+- All lottery balls have the same 41dp diameter in every menu, including bonus balls. The favorites list must not show a redundant 즐겨찾기 marker before each combination.
 - Official ball colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green.
 - No QR, OCR, ticket scanning, or automatic purchase.
