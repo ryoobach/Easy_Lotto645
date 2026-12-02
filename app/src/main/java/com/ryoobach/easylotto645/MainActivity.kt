@@ -45,7 +45,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var round by remember{mutableIntStateOf(pref.getInt("round",0))}; var latestRound by remember{mutableIntStateOf(pref.getInt("latestRound",pref.getInt("round",0)))}; var draw by remember{mutableStateOf<Draw?>(null)}; var loading by remember{mutableStateOf(false)}; var about by remember{mutableStateOf(false)}
  var greeting by remember{mutableStateOf(greetings.random())}; var spell by remember{mutableStateOf(spells.random())}; var resultWord by remember{mutableStateOf(resultWords.random())}
  LaunchedEffect(Unit){val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null){round=latest.round;latestRound=latest.round;draw=latest;pref.edit().putInt("round",latest.round).putInt("latestRound",latest.round).apply()}}
- LaunchedEffect(page,round){if(page==Page.CHECK||page==Page.BUY){loading=true;val d=withContext(Dispatchers.IO){Lotto.fetch(if(round==0)null else round)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
+ LaunchedEffect(page,round){if(page==Page.CHECK||page==Page.BUY){loading=true;val targetRound=if(page==Page.CHECK)latestRound else round;val d=withContext(Dispatchers.IO){Lotto.fetch(if(targetRound==0)null else targetRound)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
  MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFE6A800),background=cream,surface=Color.White)){
  Surface(Modifier.fillMaxSize(),color=cream){Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=17.dp)){
  when(page){
@@ -53,7 +53,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  Page.MAKE->MakePage(games,fav,spell,latestRound+1,{page=Page.HOME},{games=generate();spell=spells.random();writeGames(pref,games)},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.BUY->BuyPage(games,fav,round,latestRound+1,if(draw?.round==round)draw?.date.orEmpty() else "",{page=Page.HOME},{d->round=(round+d).coerceIn(1,latestRound+1);pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.FAV->FavPage(fav,games,latestRound+1,{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
- Page.CHECK->ResultPage(draw,round,latestRound,loading,resultWord,fav,games.filter{it.purchaseRound==round},{page=Page.HOME},{d->round=(round+d).coerceIn(1,latestRound);pref.edit().putInt("round",round).apply();resultWord=resultWords.random()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
+ Page.CHECK->ResultPage(draw,latestRound,loading,resultWord,fav,games.filter{it.purchaseRound==latestRound},{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.ABOUT->AboutPage({page=Page.HOME})
  }
  }}
@@ -101,7 +101,7 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
 @Composable private fun GameRow(i:Int,g:Game,onBuy:()->Unit,onFavorite:()->Unit,onDelete:()->Unit={},favoriteMode:Boolean=false,compact:Boolean=false,isFavorite:Boolean=false,showFavoriteMarker:Boolean=true,showPurchaseMarker:Boolean=true,statusRound:Int=0){
  var menu by remember{mutableStateOf(false)}
  Box(Modifier.fillMaxWidth().combinedClickable(onClick={},onLongClick={menu=true})){
-  Card(Modifier.fillMaxWidth().padding(vertical=0.dp),shape=RoundedCornerShape(15.dp)){Row(Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=2.dp),verticalAlignment=Alignment.CenterVertically){Text("%02d".format(i),modifier=Modifier.width(20.dp),fontSize=if(compact)10.sp else 13.sp,fontWeight=FontWeight.Bold,color=Color(0xFF80622B));Column(Modifier.width(44.dp),verticalArrangement=Arrangement.Center){Text(if(showPurchaseMarker&&g.bought&&g.purchaseRound==statusRound)"구매" else " ",fontSize=8.sp,lineHeight=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFF2D7B3D),maxLines=1);Text(if(isFavorite&&showFavoriteMarker)"즐겨찾기" else " ",fontSize=8.sp,lineHeight=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFFD04B63),maxLines=1)};Row(Modifier.weight(1f),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){g.nums.forEach{Ball(it,LOTTO_BALL_SIZE)}}}}
+  Card(Modifier.fillMaxWidth().padding(vertical=0.dp),shape=RoundedCornerShape(15.dp)){Row(Modifier.fillMaxWidth().padding(horizontal=4.dp,vertical=2.dp),verticalAlignment=Alignment.CenterVertically){Text("%02d".format(i),modifier=Modifier.width(20.dp),fontSize=if(compact)10.sp else 13.sp,fontWeight=FontWeight.Bold,color=Color(0xFF80622B));Column(Modifier.width(44.dp),verticalArrangement=Arrangement.Center){Text(if(showPurchaseMarker&&g.bought&&(statusRound==0||g.purchaseRound==statusRound))"구매" else " ",fontSize=8.sp,lineHeight=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFF2D7B3D),maxLines=1);Text(if(isFavorite&&showFavoriteMarker)"즐겨찾기" else " ",fontSize=8.sp,lineHeight=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFFD04B63),maxLines=1)};Row(Modifier.weight(1f),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){g.nums.forEach{Ball(it,LOTTO_BALL_SIZE)}}}}
   DropdownMenu(expanded=menu,onDismissRequest={menu=false}){
    DropdownMenuItem(text={Text("구매")},onClick={menu=false;onBuy()})
    DropdownMenuItem(text={Text(if(favoriteMode)"즐겨찾기 삭제" else "즐겨찾기")},onClick={menu=false;if(favoriteMode)onDelete() else onFavorite()})
@@ -109,28 +109,48 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
  }
 }
 @Composable private fun MakePage(gs:List<Game>,fav:List<Game>,spell:String,statusRound:Int,back:()->Unit,make:()->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
- Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text(spell+"  새 번호 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){gs.take(10).forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums&&it.favoriteRound==statusRound},statusRound=statusRound)}};Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
+ Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text("제${statusRound}회 회차정보 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){gs.take(10).forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums},statusRound=statusRound)}};Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun BuyPage(gs:List<Game>,fav:List<Game>,round:Int,maxRound:Int,drawDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  val bought=gs.filter{it.bought};val shown=round
  Column(Modifier.fillMaxSize()){Header("구매 이력",back);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){IconButton(onClick={move(-1)},enabled=shown>1){Icon(Icons.Default.KeyboardArrowUp,"이전 회차")};Text("제${shown}회 구매 내역",fontSize=19.sp,fontWeight=FontWeight.Bold);IconButton(onClick={move(1)},enabled=shown<maxRound){Icon(Icons.Default.KeyboardArrowDown,"다음 회차")}}
  Text(if(drawDate.isBlank())"추첨일 확인 중" else drawDate,Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=Color.Gray,fontSize=13.sp)
  val list=bought.filter{it.purchaseRound==shown};if(list.isEmpty())Text("이 회차의 구매 내역이 없습니다.",Modifier.fillMaxWidth().padding(20.dp),textAlign=TextAlign.Center,color=Color.Gray)
- Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){list.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},{},isFavorite=fav.any{it.nums==g.nums&&it.favoriteRound==shown},showPurchaseMarker=false,statusRound=shown)}}
+ Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){list.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},{},isFavorite=fav.any{it.nums==g.nums},showPurchaseMarker=false,statusRound=shown)}}
  Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun FavPage(gs:List<Game>,allGames:List<Game>,statusRound:Int,back:()->Unit,buy:(Game)->Unit,remove:(Game)->Unit){
- Column(Modifier.fillMaxSize()){Header("즐겨찾기",back);if(gs.isEmpty())Text("아직 즐겨찾기한 번호가 없습니다.",Modifier.fillMaxWidth().padding(25.dp),textAlign=TextAlign.Center);Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){gs.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));val purchase=allGames.firstOrNull{it.nums==g.nums&&it.purchaseRound==statusRound};val shown=if(purchase!=null)g.copy(purchaseRound=purchase.purchaseRound,purchasedAt=purchase.purchasedAt)else g;GameRow(i+1,shown,{buy(g)},{},{remove(g)},favoriteMode=true,isFavorite=true,showFavoriteMarker=false,statusRound=statusRound)}};Text("번호 조합을 길게 누르면 구매 또는 삭제",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
+ Column(Modifier.fillMaxSize()){Header("즐겨찾기",back);if(gs.isEmpty())Text("아직 즐겨찾기한 번호가 없습니다.",Modifier.fillMaxWidth().padding(25.dp),textAlign=TextAlign.Center);Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){gs.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));val purchase=allGames.firstOrNull{it.nums==g.nums&&it.bought};val shown=if(purchase!=null)g.copy(purchaseRound=purchase.purchaseRound,purchasedAt=purchase.purchasedAt)else g;GameRow(i+1,shown,{buy(g)},{},{remove(g)},favoriteMode=true,isFavorite=true,showFavoriteMarker=false,statusRound=0)}};Text("번호 조합을 길게 누르면 구매 또는 삭제",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun Ball(n:Int,size:Int=LOTTO_BALL_SIZE){val c=when(n){in 1..10->Color(0xFFFBC52D);in 11..20->Color(0xFF4C9BE8);in 21..30->Color(0xFFE85B55);in 31..40->Color(0xFF9DA2A8);else->Color(0xFF65B879)};Box(Modifier.size(size.dp).clip(CircleShape).background(c),contentAlignment=Alignment.Center){Text(n.toString(),fontSize=(size*.36f).sp,fontWeight=FontWeight.Bold,color=Color.White)}}
-@Composable private fun ResultPage(d:Draw?,round:Int,maxRound:Int,loading:Boolean,word:String,fav:List<Game>,purchased:List<Game>,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
- Column(Modifier.fillMaxSize()){Header(word,back);Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){IconButton(onClick={move(-1)},enabled=round>1){Icon(Icons.Default.KeyboardArrowUp,"이전 회차",Modifier.size(32.dp))};Text("제"+round+"회 당첨 결과",fontSize=20.sp,fontWeight=FontWeight.Bold,color=ink);IconButton(onClick={move(1)},enabled=d!=null&&round<maxRound){Icon(Icons.Default.KeyboardArrowDown,"다음 회차",Modifier.size(32.dp))}}
- if(loading)CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
- if(d!=null){Text(if(d.round==round)d.date else "추첨일 확인 중",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=Color.Gray);Spacer(Modifier.height(8.dp));Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){d.nums.forEach{Ball(it,41)}};Spacer(Modifier.height(5.dp));Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){Text("보너스 ",color=Color.Gray);Ball(d.bonus,LOTTO_BALL_SIZE)};Card(Modifier.fillMaxWidth().padding(vertical=7.dp)){Column(Modifier.padding(10.dp)){Text("1등 당첨자 "+d.winners+"명",fontSize=16.sp,fontWeight=FontWeight.Bold);Text(if(d.winners>0)"1인당 "+"%,d".format(d.prize)+"원" else "당첨금 집계 중",fontSize=17.sp,color=Color(0xFFB27A00),fontWeight=FontWeight.Bold)}}}
- if(purchased.isEmpty())Text("이 회차에 구매한 번호가 없습니다.",Modifier.fillMaxWidth().padding(14.dp),textAlign=TextAlign.Center,color=Color.Gray)
- else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){purchased.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));val matches=g.nums.count{it in (d?.nums?:emptyList())};val bonus=g.nums.contains(d?.bonus);val rank=when{matches==6->"1등";matches==5&&bonus->"2등";matches==5->"3등";matches==4->"4등";matches==3->"5등";else->"낙첨"};Column{GameRow(i+1,g,{buy(g)},{favorite(g)},isFavorite=fav.any{it.nums==g.nums&&it.favoriteRound==round},showPurchaseMarker=false,statusRound=round) ;Text(if(d==null)"당첨 결과 확인 중" else "$rank · ${matches}개 일치",Modifier.align(Alignment.End).padding(end=8.dp),fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(rank=="낙첨")Color.Gray else Color(0xFFB27A00))}}}
- if(d==null&&!loading)Text("당첨 결과를 불러오지 못했습니다.",Modifier.padding(18.dp),color=Color.Gray)
- }}
+@Composable private fun ResultPage(d:Draw?,round:Int,loading:Boolean,word:String,fav:List<Game>,purchased:List<Game>,back:()->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
+ Column(Modifier.fillMaxSize()){
+  Header(word,back)
+  Text("제"+round+"회 당첨 결과",Modifier.fillMaxWidth().padding(top=4.dp),fontSize=20.sp,fontWeight=FontWeight.Bold,color=ink,textAlign=TextAlign.Center)
+  if(loading)CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
+  if(d!=null){
+   Text(d.date,Modifier.fillMaxWidth().padding(top=5.dp),textAlign=TextAlign.Center,color=Color.Gray,fontSize=14.sp)
+   Spacer(Modifier.height(10.dp))
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){d.nums.forEach{Ball(it,LOTTO_BALL_SIZE)}}
+   Spacer(Modifier.height(5.dp))
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){Text("보너스 ",color=Color.Gray);Ball(d.bonus,LOTTO_BALL_SIZE)}
+   Card(Modifier.fillMaxWidth().padding(vertical=8.dp)){Column(Modifier.fillMaxWidth().padding(11.dp),horizontalAlignment=Alignment.CenterHorizontally){Text("1등 1인당 당첨금",fontSize=13.sp,color=Color.Gray);Text(if(d.winners>0)"%,d".format(d.prize)+"원" else "집계 중",fontSize=20.sp,color=Color(0xFFB27A00),fontWeight=FontWeight.Bold)}}
+  }
+  if(purchased.isEmpty())Text("이 회차에 구매한 번호가 없습니다.",Modifier.fillMaxWidth().padding(14.dp),textAlign=TextAlign.Center,color=Color.Gray)
+  else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){
+   purchased.forEachIndexed{i,g->
+    if(i>0&&i%5==0)Spacer(Modifier.height(7.dp))
+    val matches=g.nums.count{it in (d?.nums?:emptyList())};val bonus=g.nums.contains(d?.bonus)
+    val rank=when{matches==6->"1등";matches==5&&bonus->"2등";matches==5->"3등";matches==4->"4등";matches==3->"5등";else->"낙첨"}
+    Column{
+     GameRow(i+1,g,{buy(g)},{favorite(g)},isFavorite=fav.any{it.nums==g.nums},showPurchaseMarker=false,statusRound=round)
+     Text(if(d==null)"당첨 결과 확인 중" else "$rank · ${matches}개 일치",Modifier.align(Alignment.End).padding(end=8.dp),fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(rank=="낙첨")Color.Gray else Color(0xFFB27A00))
+    }
+   }
+  }
+  if(d==null&&!loading)Text("당첨 결과를 불러오지 못했습니다.",Modifier.padding(18.dp),color=Color.Gray)
+ }
+}
 private object Lotto{
  suspend fun fetch(req:Int?):Draw?=withContext(Dispatchers.IO){try{val n=req?:latest();val j=JSONObject(URL("https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo="+n).readText());if(j.optString("returnValue")!="success")return@withContext null;Draw(j.getInt("drwNo"),j.getString("drwNoDate"),(1..6).map{j.getInt("drwtNo"+it)},j.getInt("bnusNo"),j.getInt("firstPrzwnerCo"),j.getLong("firstWinamnt"))}catch(_:Exception){null}}
  private fun latest():Int{var lo=1;var hi=2000;while(lo<hi){val mid=(lo+hi+1)/2;val ok=try{JSONObject(URL("https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo="+mid).readText()).optString("returnValue")=="success"}catch(_:Exception){false};if(ok)lo=mid else hi=mid-1};return lo}
