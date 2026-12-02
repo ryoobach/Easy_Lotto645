@@ -108,7 +108,7 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
  }
 }
 @Composable private fun MakePage(gs:List<Game>,fav:List<Game>,spell:String,statusRound:Int,back:()->Unit,make:()->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
- Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text(spell+"  새 번호 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){gs.take(10).forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums&&it.favoriteRound==round+1},statusRound=statusRound)}};Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
+ Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text(spell+"  새 번호 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){gs.take(10).forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums&&it.favoriteRound==statusRound},statusRound=statusRound)}};Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun BuyPage(gs:List<Game>,fav:List<Game>,round:Int,drawDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  val bought=gs.filter{it.bought};val shown=round
