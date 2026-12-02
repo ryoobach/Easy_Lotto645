@@ -33,3 +33,6 @@ This file is the current authoritative summary. If older requirements conflict, 
 - Horizontal swiping must also work from the HOME main-menu screen, cycling through HOME → 뿅뿅! → 두근두근 → 즐겨찾기; retain swipe navigation among the three feature pages. Reduce the vertical gap between each page title/header and its round/date information consistently across 뿅뿅!, 두근두근, and 즐겨찾기 by tightening shared header spacing.
 
 - Tighten the shared header on all feature pages: reduce the title row's vertical padding and back-button footprint so the round/date information and game list sit closer to the page title. Apply consistently to 뿅뿅!, 두근두근, and 즐겨찾기.
+
+- 두근두근에서 선택 회차에 구매 게임이 없을 때는 “이 회차에 구매한 게임이 없습니다.” 같은 딱딱한 문구 대신 익살스럽고 친근한 무구매 멘트를 보여준다. 미추첨 회차와 추첨 완료 회차의 문구를 구분한다.
+- 구매 게임의 당첨확인 결과에는 기존 등수·당첨금과 함께 등수별 축하 또는 아쉬움의 장난스러운 한마디를 표시한다. 1등부터 5등까지 당첨금에 어울리는 축하 멘트, 꽝에는 가벼운 위로 멘트를 사용한다.
