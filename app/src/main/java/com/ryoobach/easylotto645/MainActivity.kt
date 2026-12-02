@@ -63,7 +63,17 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 @Composable private fun Brand(size:Int){Image(painter=painterResource(R.drawable.app_icon),contentDescription="Easy Lotto645",modifier=Modifier.size(size.dp))}
 @Composable private fun AnimatedOddsBrand(size:Int,onFinish:()->Unit){
  var odds by remember{mutableStateOf("1 / 8,145,060")}
- LaunchedEffect(Unit){delay(700);odds="1 / 5";delay(420);odds="1 / 1";onFinish()}
+ LaunchedEffect(Unit){
+  delay(450)
+  for(step in 1..80){
+   val remaining=(8145060.0*(1.0-step/80.0)).toLong().coerceAtLeast(1L)
+   val digits=remaining.toString().reversed().chunked(3).joinToString(",").reversed()
+   odds="1 / $digits"
+   delay(28)
+  }
+  odds="1 / 1"
+  onFinish()
+ }
  Box(Modifier.size(size.dp),contentAlignment=Alignment.Center){
   Image(painter=painterResource(R.drawable.app_icon),contentDescription="로또 당첨 확률 아이콘",modifier=Modifier.fillMaxSize())
   Text(odds,fontSize=(size*.105f).sp,fontFamily=FontFamily.SansSerif,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp,color=Color(0xFFFFFDF5),style=TextStyle(drawStyle=Stroke(width=3.2f),shadow=Shadow(Color(0xFF35210B),Offset(1.5f,2f),2.5f)))
@@ -97,7 +107,7 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0x
  }
 }
 @Composable private fun MakePage(gs:List<Game>,fav:List<Game>,spell:String,back:()->Unit,make:()->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
- Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text(spell+"  새 번호 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){gs.take(10).forEachIndexed{i,g->GameRow(i+1,g,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums})}};Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
+ Column(Modifier.fillMaxSize()){Header("뿅뿅!",back);Button(onClick=make,Modifier.fillMaxWidth().height(40.dp),contentPadding=PaddingValues(3.dp)){Text(spell+"  새 번호 10게임 만들기",fontSize=15.sp)};Spacer(Modifier.height(3.dp));Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)){gs.take(10).forEachIndexed{i,g->if(i==5)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},compact=true,isFavorite=fav.any{it.nums==g.nums})}};Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun BuyPage(gs:List<Game>,fav:List<Game>,round:Int,drawDate:String,back:()->Unit,move:(Int)->Unit,buy:(Game)->Unit,favorite:(Game)->Unit){
  val bought=gs.filter{it.bought};val shown=round
