@@ -1,15 +1,15 @@
 # Easy Lotto645 Build Guidelines
 - Android app; package com.ryoobach.easylotto645; app name Easy Lotto645.
 - Version labels must match. Increment only after successful builds; failed builds do not consume a version.
-- Use the user's approved original glossy yellow/orange lottery-ball image unchanged for launcher icon, splash, home, menu cards, and About/creator marks. The asset is in the Library as "희박한 당첨 확률 로또공.webp"; integrate the exact original binary into Android resources before calling the icon complete.
-- Exact credit: Ryoo Jaesang & 최피디. Always place the same app icon before the creator names. Never append 공동제작.
-- Home icon animation: use the exact approved lottery probability ball image. Animate the fraction inside the ball itself from 1 / 8,145,060 to 1 / 5 to 1 / 1, in a bold POP-style outlined type treatment; never place a separate fraction below the icon or show a separate splash screen.
+- Use the repository-root `icon.png` as the single canonical app icon. Copy the exact binary to `app/src/main/res/drawable-nodpi/app_icon.png` and use this same resource for the launcher icon, home icon, and About app mark. Do not substitute or redraw it. Keep any previous artwork under a different resource name.
+- Exact credit: Ryoo Jaesang & 최피디. Place the previously approved JS + ChatGPT creator logo (`js_logo.png`, sourced from `ryoobach/build_standard`) immediately before the creator names. This creator mark is distinct from the app icon. Never append 공동제작.
+- Home icon animation: use the canonical `icon.png` app icon and animate the denominator inside the ball from 8,145,060 down to 1 using the bundled Bungee POP-style font with an outline. The icon is not replaced by a separate splash screen.
 - Home: original icon with in-ball animated odds, Easy Lotto645 title, version immediately below title, four equal menu cards without repeated app icons or app titles, and bottom footer with original icon + exact creator credit.
 - Generate 10 unique games per action, six unique numbers 1–45. Mix low/high 1–22 vs 23–45 ratios 3:3, 2:4, 4:2. Show all 10 games on one screen without scrolling.
-- All lottery balls have the same 41dp diameter in every menu, including bonus balls. The favorites list must not show a redundant 즐겨찾기 marker before each combination.
+- All lottery balls have the same 41dp diameter in every menu, including bonus balls. Every six-ball combination stays on one line. Insert a small vertical gap after every fifth game in all game lists.
 - Official ball colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green.
-- Long-press any combination in 뿅뿅!, 구매 이력, or 두근두근: popup actions 구매 and 즐겨찾기. In 즐겨찾기: 구매 and 즐겨찾기 삭제.
-- Purchase action records combination, purchase date/time, and draw round. Purchase history defaults to latest draw round and allows browsing rounds. Favorites are individual combinations, independent from purchase records.
+- Long-press any combination in 뿅뿅!, 구매 이력, or 두근두근: popup actions 구매 and 즐겨찾기. In 즐겨찾기: 구매 and 즐겨찾기 삭제; do not offer adding it to favorites again. Status markers occupy a fixed two-line column (구매 above 즐겨찾기), and are scoped to the active/upcoming draw round so they clear when the round changes. Hide the 구매 marker in 구매 이력 and 두근두근; hide the 즐겨찾기 marker in 즐겨찾기.
+- Purchase action records combination, purchase date/time, and the upcoming draw round (latest official round + 1), regardless of which historical round is being viewed. Purchase history defaults to the latest official draw round and allows browsing rounds. Do not show a redundant 구매 marker in 구매 이력 or 두근두근 because those rows are already purchased. Favorites remain independent from purchase records.
 - 두근두근 defaults to latest official draw. Show winning numbers and bonus above; purchased combinations for selected round below in a scrollable list, with match count and prize rank. If no purchases exist, show only official winning and bonus numbers.
 - Historical results show selected round/date, six numbers, bonus, first-prize winner count, and per-winner payout; show 집계 중 until official payout is available.
 - Persist generated games, purchases, and favorites locally. No QR/OCR/ticket scanning or automatic purchase.
