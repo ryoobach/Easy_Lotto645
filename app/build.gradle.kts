@@ -1,7 +1,7 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
  namespace="com.ryoobach.easylotto645"; compileSdk=35
- defaultConfig { applicationId="com.ryoobach.easylotto645"; minSdk=26; targetSdk=35; versionCode=7; versionName="1.06" }
+ defaultConfig { applicationId="com.ryoobach.easylotto645"; minSdk=26; targetSdk=35; versionCode=8; versionName="1.07" }
  buildFeatures { compose=true }
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget="17" }
