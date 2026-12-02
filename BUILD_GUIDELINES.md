@@ -57,3 +57,11 @@
 - In 즐겨찾기, the 구매 marker is temporary for the current upcoming draw only. It automatically disappears after that draw date has passed (or once the official draw advances); keep the favorite itself and the underlying purchase record. Do not carry an expired purchase marker into later rounds.
 
 - Migration caveat: if an already-installed historical APK was signed by a GitHub-hosted runner's temporary debug keystore and that private keystore was not preserved, its signing identity cannot be recreated from the APK. Explain that a one-time uninstall/reinstall may be unavoidable to migrate to the persistent signing key; never promise an in-place update across different signing certificates. Once the persistent key is established, all later versions must update in place.
+
+
+## UI refinements (2026-12-03)
+- On 뿅뿅, place a compact “일괄 구매” button beside the reduced “10게임 만들기” button. Bulk purchase marks all ten currently displayed generated games as purchased for the current upcoming draw.
+- Individual purchase is a toggle: selecting 구매 for a game already purchased for that same draw cancels that purchase mark. Persist both purchase and cancellation.
+- Provide horizontal swipe/page-turn navigation among the three main pages: 뿅뿅!, 두근두근, 즐겨찾기.
+- Show the development date before the version on home and app-information screens (e.g. “개발일 2026.12.03 · 버전 1.20”).
+- Keep the creator icon and exact “Ryoo Jaesang & 최피디” credit in a shared, consistent footer on every page; on home, position it slightly higher than before.
