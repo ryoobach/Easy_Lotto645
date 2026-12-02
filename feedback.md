@@ -3,7 +3,7 @@
 This file is the current authoritative summary. If older requirements conflict, follow this file and BUILD_GUIDELINES.md.
 
 - Home has exactly three equal menus: 뿅뿅!, 두근두근, 즐겨찾기. Remove the separate 구매 이력 menu.
-- 뿅뿅 shows only the one next purchasable draw round, with “제N회차” and “YYYY년 MM월 DD일 추첨”. Generate ten games for that round only. Keep a purchased game visible in the current batch with its 구매 marker.
+- 뿅뿅 shows only the one next purchasable Saturday draw, with “제N회차” and “YYYY년 MM월 DD일 추첨”. The number is latest official draw round + 1 and the date is that same draw date + 7 days. Never show 0회차, 1회차 placeholders, stale values, or a farther future round. Wait for valid official round/date data before enabling generation. Generate ten games for that one round only. Keep a purchased game visible in the current batch with its 구매 marker.
 - Long-press a generated game to mark it purchased. Save it under the exact upcoming draw round. Preserve purchase records when generating new batches and after the draw advances.
 - 두근두근 initially shows the latest completed draw, and lets the user move through past rounds and the single upcoming undrawn round (latest completed + 1). Do not expose farther future rounds.
 - Every 두근두근 round shows “제N회차” and “YYYY년 MM월 DD일 추첨”. Completed rounds show official winning numbers and first-prize per-winner payout; the upcoming round shows neither until the draw result is published.

@@ -13,7 +13,9 @@
 
 ## Round rules
 - Use official Lotto 6/45 draw data and the latest officially completed draw as the source of truth.
-- 뿅뿅 always targets exactly one round: the next upcoming purchasable draw (latest completed round + 1). Never generate games for past rounds or rounds further in the future.
+- 뿅뿅 always targets exactly one round: the next upcoming purchasable Saturday draw (latest officially completed round + 1). Never generate games for past rounds, next week's additional round, or any farther future round.
+- Never display a default, stale, or placeholder 0회차/1회차. Wait for a valid latest official draw response (round > 0 and valid draw date) before displaying or enabling game generation. If unavailable, show a neutral loading message and disable generation.
+- The target round number is derived from the latest official draw round + 1, and its date is derived from that same official draw date + 7 days. The round/date pair must always represent the same single upcoming Saturday draw.
 - The 뿅뿅 heading is two lines: “제N회차” then “YYYY년 MM월 DD일 추첨”. Show the actual upcoming draw date; do not invent a date or round.
 - 두근두근 opens on the latest completed draw. It supports browsing completed rounds and the one upcoming round only (latest completed + 1), never more distant future rounds.
 - Every 두근두근 round uses the same heading format: “제N회차” then “YYYY년 MM월 DD일 추첨”.
