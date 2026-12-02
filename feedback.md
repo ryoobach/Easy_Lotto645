@@ -14,3 +14,8 @@
 - All lottery balls have the same 41dp diameter in every menu, including bonus balls. Every six-ball combination stays on one line. Insert a small vertical gap after every fifth game in all game lists.
 - Official ball colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green.
 - No QR, OCR, ticket scanning, or automatic purchase.
+
+- Latest screen behavior correction (2026-12-02): 뿅뿅 action text is `제N회 회차정보 10게임 만들기`; purchased games show 구매 marker.
+- 구매 이력 contains purchased games for the selected draw only; no 구매 marker, but favorites can be marked and added.
+- 행운왔니/두근두근 shows only the latest draw, date, and first-prize per-winner payout (total first-prize pool divided by winner count), followed by purchased combinations for that draw with a gap after every five games. No round browsing or 구매 marker; 즐겨찾기 marker may appear.
+- 즐겨찾기 hides its own marker and shows 구매 for any combination purchased in any draw round.
