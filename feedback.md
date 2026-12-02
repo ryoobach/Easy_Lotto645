@@ -21,3 +21,8 @@
 - 즐겨찾기 hides its own marker and shows 구매 for any combination purchased in any draw round.
 
 - 2026-12-02 icon animation correction: cover/replace the icon's original lower denominator lettering with large adaptive Bungee POP text in the same location; animate the denominator and finish with `1/1`. Preserve the top numeral and icon artwork. No tiny separate fraction overlay.
+
+
+- 2026-12-02 latest clarification: In 뿅뿅!, long-press a generated game and choose 구매; show the 구매 marker on that same displayed combination and persist a purchase record under the upcoming draw round so it appears in that round in 구매 이력. Generating a fresh batch must preserve all existing purchase records.
+- 2026-12-02 latest clarification: The first screen of every menu except 즐겨찾기 defaults to the latest official draw round (뿅뿅! labels the upcoming purchase round as latest official round + 1). 두근두근 fetches/displays only the latest official draw, with round, date, the six winning numbers, and first-prize payout per winner; below, show only the user's purchased combinations for that round, with a small gap after every five games. Do not show the bonus ball, prize-rank/match annotations, or round navigation on this screen.
+- 2026-12-02 icon confirmation: finish the icon number animation with a large, clearly legible `1/1` in the lower number area.
