@@ -48,7 +48,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  var page by remember{mutableStateOf(Page.HOME)}; var games by remember{mutableStateOf(readGames(pref))}; var fav by remember{mutableStateOf(readFav(pref))}
  var round by remember{mutableIntStateOf(pref.getInt("round",0))}; var latestRound by remember{mutableIntStateOf(pref.getInt("latestRound",pref.getInt("round",0)))}; var draw by remember{mutableStateOf<Draw?>(null)}; var latestDrawDate by remember{mutableStateOf(pref.getString("latestDrawDate","")?: "")}; var lottoReady by remember{mutableStateOf(false)}; var loading by remember{mutableStateOf(false)}; var about by remember{mutableStateOf(false)}
  var salesOpen by remember{mutableStateOf(isSalesOpen())}; var greeting by remember{mutableStateOf(greetings.random())}; var spell by remember{mutableStateOf(spells.random())}; var resultWord by remember{mutableStateOf(resultWords.random())}
- LaunchedEffect(Unit){val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null&&latest.round>0&&parseDrawDate(latest.date)!=null){latestRound=latest.round;round=latest.round;draw=latest;latestDrawDate=latest.date;lottoReady=true;pref.edit().putInt("round",latest.round).putInt("latestRound",latest.round).putString("latestDrawDate",latest.date).apply()}}
+ LaunchedEffect(Unit){while(true){val previousLatest=latestRound;val latest=withContext(Dispatchers.IO){Lotto.fetch(null)};if(latest!=null&&latest.round>0&&parseDrawDate(latest.date)!=null){latestRound=latest.round;if(!lottoReady||round==previousLatest+1)round=latest.round+1;draw=latest;latestDrawDate=latest.date;lottoReady=true;pref.edit().putInt("round",round).putInt("latestRound",latest.round).putString("latestDrawDate",latest.date).apply()};salesOpen=isSalesOpen();delay(120_000)}}
  LaunchedEffect(Unit){while(true){salesOpen=isSalesOpen();delay(30_000)}}
  LaunchedEffect(page,round){if(page==Page.CHECK){if(round>latestRound){draw=null;loading=false}else{loading=true;draw=null;val selected=withContext(Dispatchers.IO){Lotto.fetch(if(round==0)null else round)};draw=selected;loading=false}}}
  MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFE6A800),background=cream,surface=Color.White)){
@@ -220,3 +220,14 @@ private fun buyGame(old:List<Game>,g:Game,round:Int):List<Game>{val r=round.coer
 private fun parseDrawDate(raw:String)=try{val digits=raw.filter{it.isDigit()};if(digits.length<8)null else SimpleDateFormat("yyyyMMdd",Locale.KOREA).parse(digits.take(8))}catch(_:Exception){null}
 private fun formatDrawDate(raw:String):String=parseDrawDate(raw)?.let{SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(it)}?:raw
 private fun nextDrawDate(raw:String?):String { return try { val parsed=raw?.let{parseDrawDate(it)}; if(parsed==null) "추첨일 확인 중" else { val c=Calendar.getInstance(); c.time=parsed; c.add(Calendar.DAY_OF_YEAR,7); SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(c.time) } } catch(_:Exception) { "추첨일 확인 중" } }
+
+private fun isSalesOpen():Boolean {
+ val cal=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
+ val day=cal.get(Calendar.DAY_OF_WEEK);val hour=cal.get(Calendar.HOUR_OF_DAY);val minute=cal.get(Calendar.MINUTE)
+ val minutes=hour*60+minute
+ return when(day){
+  Calendar.SATURDAY -> minutes < 20*60 && minutes >= 6*60
+  Calendar.SUNDAY -> minutes >= 6*60
+  else -> minutes >= 6*60
+ }
+}
