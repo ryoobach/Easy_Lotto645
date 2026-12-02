@@ -8,7 +8,10 @@ This file is the current authoritative summary. If older requirements conflict, 
 - 두근두근 initially shows exactly the same one upcoming purchasable draw as 뿅뿅 (latest officially completed draw + 1), with no winning numbers or prize amount until results are published. It lets the user move through past completed rounds and that one upcoming round only; never expose farther future rounds. When the official result publishes, refresh and advance both menus together.
 - Every 두근두근 round shows “제N회차” and “YYYY년 MM월 DD일 추첨”. Completed rounds show official winning numbers and first-prize per-winner payout; the upcoming round shows neither until the draw result is published.
 - Under the round details, show only the user's purchases for that selected round, including purchases for the upcoming round. Add visual separation after each five games. The round/date and completed-round prize details stay fixed while only the purchased-game list scrolls.
-- On completed rounds, show first-prize per-winner payout under the round/date, then offer a 당첨확인 action after each group of up to five games and a full-list action at the bottom. Show each game's rank and payout, or that it did not win. Upcoming undrawn round has no 당첨확인 action.
+- On completed rounds, automatically check every purchase in the selected round as soon as official results are available; no manual result-check buttons.
+- Show every game's rank/prize or no-win result, plus a summary of purchased count, winning count, highest rank, and total winnings.
+- Add one playful overall result message and a varied playful message for each game's result. Maintain multiple distinct message candidates for no-win and each rank 1st–5th; choose deterministically so the same round/result/game keeps its message on reopen, while other outcomes can show different wording.
+- If no games were purchased, show a playful no-purchase message, with separate wording for an undrawn upcoming round and a completed draw. Never show a no-win result until official draw data has loaded.
 - Icon animation starts from the canonical icon's original 8,145,060 lettering, uses the bundled Bungee POP-style font, is substantially larger and finishes with one large “1” in the same lower icon area. Preserve the top numeral and original artwork.
 - Three menus only; no separate purchase-history page.
 - Exact creator credit: Ryoo Jaesang & 최피디. App title Easy Lotto645. Use canonical icon.png for launcher/home/About.
@@ -36,4 +39,4 @@ This file is the current authoritative summary. If older requirements conflict, 
 
 - 두근두근에서 선택 회차에 구매 게임이 없을 때는 “이 회차에 구매한 게임이 없습니다.” 같은 딱딱한 문구 대신 익살스럽고 친근한 무구매 멘트를 보여준다. 미추첨 회차와 추첨 완료 회차의 문구를 구분한다.
 - 구매 게임의 당첨확인 결과에는 기존 등수·당첨금과 함께 등수별 축하 또는 아쉬움의 장난스러운 한마디를 표시한다. 1등부터 5등까지 당첨금에 어울리는 축하 멘트, 꽝에는 가벼운 위로 멘트를 사용한다.
-- 다음 배포 대상은 1.22(versionCode 23)이다. 1.21(versionCode 22) 빌드가 성공했으므로 이번 결과 메시지 개선 빌드부터 1.22를 사용한다.
+- 다음 배포 대상은 사용자가 지정한 1.23(versionCode 24)이다. 1.23 빌드 시도는 컴파일 실패했으므로 성공 빌드로 간주하지 않는다.
