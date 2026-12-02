@@ -57,7 +57,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  when(page){
  Page.HOME->Home(greeting,{target->if(target==Page.CHECK&&lottoReady){round=latestRound+1;pref.edit().putInt("round",round).apply()};page=target},{page=Page.ABOUT})
  Page.MAKE->MakePage(games,fav,spell,if(lottoReady)latestRound+1 else null,if(lottoReady)nextDrawDate(latestDrawDate) else "",salesOpen,{page=Page.HOME},{if(lottoReady&&salesOpen){games=generate()+games.filter{it.bought};spell=spells.random();writeGames(pref,games)}},{g->if(lottoReady&&salesOpen){games=buyGame(games,g,latestRound+1);writeGames(pref,games)}},{g->fav=toggle(fav,g,if(lottoReady)latestRound+1 else 0);writeFav(pref,fav)})
- Page.FAV->FavPage(fav,games,latestRound+1,{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
+ Page.FAV->FavPage(fav,games,latestRound+1,latestDrawDate,{page=Page.HOME},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=fav.filterNot{it.nums==g.nums};writeFav(pref,fav)})
  Page.CHECK->ResultPage(draw,round,latestRound,lottoReady,loading,resultWord,fav,games.filter{it.purchaseRound==round},nextDrawDate(latestDrawDate),{page=Page.HOME},{d->round=(round+d).coerceIn(1,latestRound+1);pref.edit().putInt("round",round).apply()},{g->games=buyGame(games,g,latestRound+1);writeGames(pref,games)},{g->fav=toggle(fav,g,latestRound+1);writeFav(pref,fav)})
  Page.ABOUT->AboutPage({page=Page.HOME})
  }
@@ -149,8 +149,8 @@ private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.CHECK->Color(
  Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){list.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));GameRow(i+1,g,{buy(g)},{favorite(g)},{},isFavorite=fav.any{it.nums==g.nums},showPurchaseMarker=false,statusRound=shown)}}
  Text("번호 조합을 길게 누르면 구매 또는 즐겨찾기",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
-@Composable private fun FavPage(gs:List<Game>,allGames:List<Game>,statusRound:Int,back:()->Unit,buy:(Game)->Unit,remove:(Game)->Unit){
- Column(Modifier.fillMaxSize()){Header("즐겨찾기",back);if(gs.isEmpty())Text("아직 즐겨찾기한 번호가 없습니다.",Modifier.fillMaxWidth().padding(25.dp),textAlign=TextAlign.Center);Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){gs.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));val purchase=allGames.firstOrNull{it.nums==g.nums&&it.bought};val shown=if(purchase!=null)g.copy(purchaseRound=purchase.purchaseRound,purchasedAt=purchase.purchasedAt)else g;GameRow(i+1,shown,{buy(g)},{},{remove(g)},favoriteMode=true,isFavorite=true,showFavoriteMarker=false,statusRound=0)}};Text("번호 조합을 길게 누르면 구매 또는 삭제",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
+@Composable private fun FavPage(gs:List<Game>,allGames:List<Game>,statusRound:Int,latestDrawDate:String,back:()->Unit,buy:(Game)->Unit,remove:(Game)->Unit){
+ Column(Modifier.fillMaxSize()){Header("즐겨찾기",back);if(gs.isEmpty())Text("아직 즐겨찾기한 번호가 없습니다.",Modifier.fillMaxWidth().padding(25.dp),textAlign=TextAlign.Center);Column(Modifier.weight(1f).verticalScroll(rememberScrollState())){gs.forEachIndexed{i,g->if(i>0&&i%5==0)Spacer(Modifier.height(7.dp));val purchase=allGames.firstOrNull{it.nums==g.nums&&it.bought};val shown=if(purchase!=null)g.copy(purchaseRound=purchase.purchaseRound,purchasedAt=purchase.purchasedAt)else g;val purchaseTagActive=purchase!=null&&purchase.purchaseRound==statusRound&&isPurchaseTagActive(statusRound,latestDrawDate);GameRow(i+1,shown,{buy(g)},{},{remove(g)},favoriteMode=true,isFavorite=true,showFavoriteMarker=false,showPurchaseMarker=purchaseTagActive,statusRound=statusRound)}};Text("번호 조합을 길게 누르면 구매 또는 삭제",fontSize=10.sp,color=Color.Gray,modifier=Modifier.align(Alignment.CenterHorizontally))}
 }
 @Composable private fun Ball(n:Int,size:Int=LOTTO_BALL_SIZE){val c=when(n){in 1..10->Color(0xFFFBC52D);in 11..20->Color(0xFF4C9BE8);in 21..30->Color(0xFFE85B55);in 31..40->Color(0xFF9DA2A8);else->Color(0xFF65B879)};Box(Modifier.size(size.dp).clip(CircleShape).background(c),contentAlignment=Alignment.Center){Text(n.toString(),fontSize=(size*.36f).sp,fontWeight=FontWeight.Bold,color=Color.White)}}
 private fun prizeFor(g:Game,d:Draw):Pair<Int,Long>? {
@@ -184,7 +184,7 @@ private fun money(v:Long)=java.text.NumberFormat.getNumberInstance(Locale.KOREA)
   if(loading)CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally).padding(12.dp))
   if(d!=null){
    Spacer(Modifier.height(10.dp))
-   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){d.nums.forEach{Ball(it,LOTTO_BALL_SIZE)}}
+   Text("당첨번호",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,fontSize=11.sp,color=Color.Gray)\n   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){d.nums.forEach{Ball(it,LOTTO_BALL_SIZE)};Text("+",fontSize=14.sp,fontWeight=FontWeight.Bold,color=Color.Gray);Column(horizontalAlignment=Alignment.CenterHorizontally){Ball(d.bonus,LOTTO_BALL_SIZE);Text("보너스",fontSize=9.sp,color=Color.Gray)}}
    Card(Modifier.fillMaxWidth().padding(vertical=8.dp)){Column(Modifier.fillMaxWidth().padding(11.dp),horizontalAlignment=Alignment.CenterHorizontally){Text("1등 당첨자 1인당 수령액",fontSize=13.sp,color=Color.Gray);Text(if(d.winners>0)money(d.prize) else "집계 중",fontSize=20.sp,color=Color(0xFFB27A00),fontWeight=FontWeight.Bold)}}
   } else if(round>latestRound) {
    Text("아직 추첨 전인 회차입니다.",Modifier.fillMaxWidth().padding(8.dp),textAlign=TextAlign.Center,color=Color.Gray)
@@ -257,7 +257,17 @@ private fun parseDrawDate(raw:String)=try{val digits=raw.filter{it.isDigit()};if
 private fun formatDrawDate(raw:String):String=parseDrawDate(raw)?.let{SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(it)}?:raw
 private fun nextDrawDate(raw:String?):String { return try { val parsed=raw?.let{parseDrawDate(it)}; if(parsed==null) "추첨일 확인 중" else { val c=Calendar.getInstance(); c.time=parsed; c.add(Calendar.DAY_OF_YEAR,7); SimpleDateFormat("yyyy년 MM월 dd일",Locale.KOREA).format(c.time) } } catch(_:Exception) { "추첨일 확인 중" } }
 
-private fun isSalesOpen():Boolean {
+
+private fun isPurchaseTagActive(upcomingRound:Int,latestDrawDate:String):Boolean {
+ val latestDate=parseDrawDate(latestDrawDate)?:return false
+ val target=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
+ target.time=latestDate
+ target.add(Calendar.DAY_OF_YEAR,7*(upcomingRound - 0.coerceAtLeast(0) - (upcomingRound-1)))
+ target.set(Calendar.HOUR_OF_DAY,23);target.set(Calendar.MINUTE,59);target.set(Calendar.SECOND,59);target.set(Calendar.MILLISECOND,999)
+ val now=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
+ return !now.after(target)
+}
+\nprivate fun isSalesOpen():Boolean {
  val cal=Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul"),Locale.KOREA)
  val day=cal.get(Calendar.DAY_OF_WEEK);val hour=cal.get(Calendar.HOUR_OF_DAY);val minute=cal.get(Calendar.MINUTE)
  val minutes=hour*60+minute
