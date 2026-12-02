@@ -45,7 +45,7 @@ jobs:
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER" || { echo "::error::apksigner was not found in Android SDK build-tools."; exit 1; }
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
-          grep -qi 'Signer #1 certificate SHA-256 digest: 93361e4943309ec64d2a76779cda409554b2b735a1f7bd983c8023e991b5e636' apk-signature.txt || { echo "::error::APK signer does not match the preserved Easy Lotto645 key."; exit 1; }
+          grep -qi 'V2 Signer: certificate SHA-256 digest: 93361e4943309ec64d2a76779cda409554b2b735a1f7bd983c8023e991b5e636' apk-signature.txt || { echo "::error::APK signer does not match the preserved Easy Lotto645 key."; exit 1; }
           "$SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK" | grep -qx 'com.ryoobach.easylotto645' || { echo "::error::Unexpected applicationId."; exit 1; }
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Easy_Lotto645_v1.20.apk
