@@ -13,6 +13,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
@@ -55,30 +60,29 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
 
 }
 
-@Composable private fun SplashScreen(stage:Int){
- Column(Modifier.fillMaxSize().background(cream).padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-  Brand(116);Spacer(Modifier.height(22.dp));Text("Easy Lotto645",fontSize=30.sp,fontWeight=FontWeight.Black,color=ink);Spacer(Modifier.height(30.dp))
-  Text("1 / 8,145,060",fontSize=27.sp,fontWeight=FontWeight.ExtraBold,color=Color(0xFF9B6A13))
-  Text("━━━━━━━━━━━━━━→",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color(0xFFE0A000))
-  Text("1 / 5",fontSize=if(stage>=1)34.sp else 25.sp,fontWeight=FontWeight.Black,color=if(stage>=1)Color(0xFFE29A00) else Color.LightGray)
-  Text("↓",fontSize=27.sp,color=Color(0xFFE0A000))
-  Text("1 / 1",fontSize=if(stage>=2)52.sp else 28.sp,fontWeight=FontWeight.Black,color=if(stage>=2)Color(0xFFE04B37) else Color.LightGray)
-  if(stage>=2){Spacer(Modifier.height(10.dp));Text("오늘은 내가 1등!",fontSize=22.sp,fontWeight=FontWeight.ExtraBold,color=Color(0xFFD18A00))}
+@Composable private fun Brand(size:Int){Image(painter=painterResource(R.drawable.app_icon),contentDescription="Easy Lotto645",modifier=Modifier.size(size.dp))}
+@Composable private fun AnimatedOddsBrand(size:Int,onFinish:()->Unit){
+ var odds by remember{mutableStateOf("1 / 8,145,060")}
+ LaunchedEffect(Unit){delay(700);odds="1 / 5";delay(420);odds="1 / 1";onFinish()}
+ Box(Modifier.size(size.dp),contentAlignment=Alignment.Center){
+  Image(painter=painterResource(R.drawable.app_icon),contentDescription="로또 당첨 확률 아이콘",modifier=Modifier.fillMaxSize())
+  Text(odds,fontSize=(size*.105f).sp,fontFamily=FontFamily.SansSerif,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp,color=Color(0xFFFFFDF5),style=TextStyle(drawStyle=Stroke(width=3.2f),shadow=Shadow(Color(0xFF35210B),Offset(1.5f,2f),2.5f)))
+  Text(odds,fontSize=(size*.105f).sp,fontFamily=FontFamily.SansSerif,fontWeight=FontWeight.Black,letterSpacing=(-.5).sp,color=Color(0xFFFFFDF5),style=TextStyle(shadow=Shadow(Color(0xFF35210B),Offset(1.5f,2f),2.5f)))
  }
 }
-@Composable private fun Brand(size:Int){Image(painter=painterResource(R.drawable.app_icon),contentDescription="Easy Lotto645",modifier=Modifier.size(size.dp))}
 @Composable private fun Home(greeting:String,open:(Page)->Unit,about:()->Unit){
+ var celebration by remember{mutableStateOf(false)}
  Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)){
   Spacer(Modifier.height(22.dp))
-  Row(verticalAlignment=Alignment.CenterVertically){Brand(76);Spacer(Modifier.width(13.dp));Column { Text("Easy Lotto645",fontSize=29.sp,fontWeight=FontWeight.Black,color=ink);Text("버전 1.03",fontSize=13.sp,color=Color.Gray) }}
-  Text(greeting,fontSize=21.sp,fontWeight=FontWeight.Bold,color=Color(0xFF78531A),textAlign=TextAlign.Center)
+  Row(verticalAlignment=Alignment.CenterVertically){AnimatedOddsBrand(88){celebration=true};Spacer(Modifier.width(13.dp));Column { Text("Easy Lotto645",fontSize=29.sp,fontWeight=FontWeight.Black,color=ink);Text("버전 1.04",fontSize=13.sp,color=Color.Gray) }}
+  Text(if(celebration)"오늘은 내가 1등!" else greeting,fontSize=21.sp,fontWeight=FontWeight.Bold,color=Color(0xFF78531A),textAlign=TextAlign.Center)
   val items=listOf(Triple("뿅뿅!","행운번호 10게임 만들기",Page.MAKE),Triple("구매 이력","회차별 구매번호 확인",Page.BUY),Triple("두근두근","내 번호 당첨 확인",Page.CHECK),Triple("즐겨찾기","내가 찜한 번호",Page.FAV))
   items.chunked(2).forEach{row->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(11.dp)){row.forEach{item->Card(Modifier.weight(1f).height(166.dp).clickable{open(item.third)},shape=RoundedCornerShape(21.dp),colors=CardDefaults.cardColors(containerColor=tile(item.third))){Column(Modifier.fillMaxSize().padding(11.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Text(item.first,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,color=ink);Spacer(Modifier.height(7.dp));Text(item.second,fontSize=12.sp,color=ink,textAlign=TextAlign.Center)}}}}}
   Spacer(Modifier.weight(1f))
   Row(Modifier.fillMaxWidth().padding(bottom=10.dp),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically){Brand(30);Spacer(Modifier.width(8.dp));Text("Ryoo Jaesang & 최피디",fontSize=14.sp,fontWeight=FontWeight.Bold,color=ink)}
  }
 }
-@Composable private fun AboutPage(back:()->Unit){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){Header("앱 정보",back);Spacer(Modifier.height(28.dp));Brand(100);Text("Easy Lotto645",fontSize=25.sp,fontWeight=FontWeight.Bold,color=ink);Text("버전 1.03",fontSize=15.sp);Spacer(Modifier.height(24.dp));Row(verticalAlignment=Alignment.CenterVertically){Brand(28);Spacer(Modifier.width(7.dp));Text("Ryoo Jaesang & 최피디",fontWeight=FontWeight.Bold)}}}
+@Composable private fun AboutPage(back:()->Unit){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally){Header("앱 정보",back);Spacer(Modifier.height(28.dp));Brand(100);Text("Easy Lotto645",fontSize=25.sp,fontWeight=FontWeight.Bold,color=ink);Text("버전 1.04",fontSize=15.sp);Spacer(Modifier.height(24.dp));Row(verticalAlignment=Alignment.CenterVertically){Brand(28);Spacer(Modifier.width(7.dp));Text("Ryoo Jaesang & 최피디",fontWeight=FontWeight.Bold)}}}
 private fun tile(p:Page)=when(p){Page.MAKE->Color(0xFFFFE19A);Page.BUY->Color(0xFFDCEAFF);Page.CHECK->Color(0xFFFFE0DF);Page.FAV->Color(0xFFDDF1D8);else->Color.White}
 @Composable private fun Header(t:String,back:()->Unit){Row(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.Default.ArrowBack,"뒤로")};Text(t,fontSize=22.sp,fontWeight=FontWeight.Bold,color=ink)}}
 @OptIn(ExperimentalFoundationApi::class)
