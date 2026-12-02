@@ -31,3 +31,5 @@ This file is the current authoritative summary. If older requirements conflict, 
 - In 두근두근, long-pressing a game already purchased for the currently selected round must show “구매취소” instead of “구매”. Selecting it removes only that game's purchase record for that selected round; keep the separate 즐겨찾기 action available. The purchase toggle must operate on the selected round, not always the upcoming round.
 
 - Horizontal swiping must also work from the HOME main-menu screen, cycling through HOME → 뿅뿅! → 두근두근 → 즐겨찾기; retain swipe navigation among the three feature pages. Reduce the vertical gap between each page title/header and its round/date information consistently across 뿅뿅!, 두근두근, and 즐겨찾기 by tightening shared header spacing.
+
+- Tighten the shared header on all feature pages: reduce the title row's vertical padding and back-button footprint so the round/date information and game list sit closer to the page title. Apply consistently to 뿅뿅!, 두근두근, and 즐겨찾기.
