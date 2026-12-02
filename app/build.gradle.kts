@@ -2,9 +2,17 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 android {
  namespace="com.ryoobach.easylotto645"; compileSdk=35
  defaultConfig { applicationId="com.ryoobach.easylotto645"; minSdk=26; targetSdk=35; versionCode=21; versionName="1.20" }
+ signingConfigs {
+  create("persistent") {
+   storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+   storePassword = "android"
+   keyAlias = "androiddebugkey"
+   keyPassword = "android"
+  }
+ }
  buildTypes {
-  getByName("debug") { }
-  getByName("release") { isMinifyEnabled=false }
+  getByName("debug") { signingConfig = signingConfigs.getByName("persistent") }
+  getByName("release") { isMinifyEnabled=false; signingConfig = signingConfigs.getByName("persistent") }
  }
  buildFeatures { compose=true }
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
