@@ -1,12 +1,14 @@
 # Easy Lotto645 Build Guidelines
 - Android app; package com.ryoobach.easylotto645; app name Easy Lotto645.
 - Version labels must match. Increment only after successful builds; failed builds do not consume a version.
-- User-approved original app icon must be used unchanged for launcher and in-app branding. The exact original image asset is not in this empty repository yet; current L logo is temporary and must be replaced, not treated as final.
-- Exact credit: Ryoo Jaesang & 최피디. Never append 공동제작.
-- Home header: large icon + large Easy Lotto645 only; omit fraction, 로또 6/45, 1등 확률. Four equal menu cards each use identical small icon and title.
-- Four menus: 뿅뿅!, 구매, 두근두근, 즐겨찾기. Random playful greeting/action phrases.
-- Generate 10 games, six unique numbers 1–45. Mix low/high 1–22 vs 23–45 ratios 3:3, 2:4, 4:2. No duplicate combinations.
+- Use the user's approved original glossy yellow/orange lottery-ball image unchanged for launcher icon, splash, home, menu cards, and About/creator marks. The asset is in the Library as "희박한 당첨 확률 로또공.webp"; integrate the exact original binary into Android resources before calling the icon complete.
+- Exact credit: Ryoo Jaesang & 최피디. Always place the same app icon before the creator names. Never append 공동제작.
+- Splash sequence: 1 / 8,145,060 -> 1 / 5 -> 1 / 1 with celebratory "오늘은 내가 1등!" effect. This is playful animation, not changing actual odds.
+- Home: large icon + large Easy Lotto645 only; omit fraction, 로또 6/45, 1등 확률. Four equal cards with same small icon/title: 뿅뿅!, 구매 이력, 두근두근, 즐겨찾기.
+- Generate 10 unique games per action, six unique numbers 1–45. Mix low/high 1–22 vs 23–45 ratios 3:3, 2:4, 4:2. Show all 10 games on one screen without scrolling.
 - Official ball colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green.
-- Favorites are individual combinations. User manually marks purchased games; only purchased games are eligible for result comparison. No QR/OCR/scanning.
-- Results default latest official round. Round number has previous/next controls. Show selected round, date, six numbers, bonus, 1st winner count, per-winner payout; show 집계 중 until official payout is available.
-- Persist generated games and favorites locally.
+- Long-press any combination in 뿅뿅!, 구매 이력, or 두근두근: popup actions 구매 and 즐겨찾기. In 즐겨찾기: 구매 and 즐겨찾기 삭제.
+- Purchase action records combination, purchase date/time, and draw round. Purchase history defaults to latest draw round and allows browsing rounds. Favorites are individual combinations, independent from purchase records.
+- 두근두근 defaults to latest official draw. Show winning numbers and bonus above; purchased combinations for selected round below in a scrollable list, with match count and prize rank. If no purchases exist, show only official winning and bonus numbers.
+- Historical results show selected round/date, six numbers, bonus, first-prize winner count, and per-winner payout; show 집계 중 until official payout is available.
+- Persist generated games, purchases, and favorites locally. No QR/OCR/ticket scanning or automatic purchase.
