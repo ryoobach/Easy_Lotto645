@@ -221,7 +221,8 @@ private val noPurchaseWords=listOf(
       GameRow(globalIndex+1,g,{buy(g)},{favorite(g)},isFavorite=fav.any{it.nums==g.nums},showPurchaseMarker=false,statusRound=round)
       if(groupIndex in checkedGroups&&d!=null){
        val result=prizeFor(g,d)
-       Column(Modifier.fillMaxWidth().padding(start=68.dp,bottom=5.dp)) {\n        Text(if(result==null)"당첨되지 않았습니다." else "${result.first}등 당첨 · ${money(result.second)}",fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(result==null)Color.Gray else Color(0xFFB27A00))\n        Text(resultComment(result),fontSize=11.sp,color=if(result==null)Color.Gray else Color(0xFF8B6425))\n       }
+       Column(Modifier.fillMaxWidth().padding(start=68.dp,bottom=5.dp)) {\n        Text(if(result==null)"당첨되지 않았습니다." else "${result.first}등 당첨 · ${money(result.second)}",fontSize=12.sp,fontWeight=FontWeight.Bold,color=if(result==null)Color.Gray else Color(0xFFB27A00))
+        Text(resultComment(result),fontSize=11.sp,color=if(result==null)Color.Gray else Color(0xFF8B6425))\n       }
       }
      }
     }
