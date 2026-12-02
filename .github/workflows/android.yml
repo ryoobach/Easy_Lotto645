@@ -18,25 +18,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Restore the established Android debug signing key
+      - name: Restore the established Easy Lotto645 signing key
         id: signing-key
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: easylotto645-debug-signing-key-v1
-      - name: Create the initial persistent signing key only once
+      - name: Refuse to build if the established signing key is unavailable
         if: steps.signing-key.outputs.cache-hit != 'true'
         run: |
-          mkdir -p ~/.android
-          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-      - name: Verify persistent signing certificate
+          echo "::error::The established Easy Lotto645 signing key is unavailable. Refusing to create a different key or publish an incompatible APK."
+          exit 1
+      - name: Verify established signing certificate
         run: |
-          test -s ~/.android/debug.keystore || { echo "::error::The established Easy Lotto645 signing key is missing; refusing to build with a different key."; exit 1; }
+          test -s ~/.android/debug.keystore || { echo "::error::The established Easy Lotto645 signing key is missing."; exit 1; }
           keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | tee signing-certificate.txt
           sha256sum ~/.android/debug.keystore
       - name: Build APK
         run: gradle assembleDebug
-      - name: Verify APK signature
+      - name: Verify APK signature and package
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
@@ -44,11 +44,13 @@ jobs:
           test -n "$SDK_ROOT" || { echo "::error::Android SDK path is unavailable."; exit 1; }
           APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER" || { echo "::error::apksigner was not found in Android SDK build-tools."; exit 1; }
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
+          grep -qi 'Signer #1 certificate SHA-256 digest: 93361e4933309ec64d2a76779cda409554b2b735a1f7bd983c8023e991b5e636' apk-signature.txt || { echo "::error::APK signer does not match the preserved Easy Lotto645 key."; exit 1; }
+          "$SDK_ROOT/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK" | grep -qx 'com.ryoobach.easylotto645' || { echo "::error::Unexpected applicationId."; exit 1; }
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Easy_Lotto645_v1.19.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Easy_Lotto645_v1.20.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Easy_Lotto645_Android_v1.19
-          path: Easy_Lotto645_v1.19.apk
+          name: Easy_Lotto645_Android_v1.20
+          path: Easy_Lotto645_v1.20.apk
           if-no-files-found: error
