@@ -17,3 +17,5 @@ This file is the current authoritative summary. If older requirements conflict, 
 - Version/artifact labels match. Increase version only after successful builds; failed attempts do not consume a version.
 
 - Respect Korea online sales hours: Sunday–Friday 06:00–24:00, Saturday 06:00–20:00. Disable game generation and purchase marking during closure and show when sales reopen. Refresh official draw data periodically so both menus advance together after the official result is published.
+- Completed-round results display seven numbers: six official winning numbers plus a clearly distinguished and labelled bonus number.
+- In 즐겨찾기, show the 구매 marker only while the purchase belongs to the current upcoming round and its scheduled draw date has not passed. After the draw date, automatically hide/reset that marker while preserving the favorite and historical purchase record.
