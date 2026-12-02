@@ -18,3 +18,5 @@
 - 구매 이력 shows only purchased games for the selected round, hides 구매 marker, and allows favorite action/marker.
 - 행운왔니 (두근두근) shows only the latest official draw: round, draw date, first-prize per-winner payout (total first-prize pool divided by winner count), then that round's purchased games. Do not show round navigation or redundant purchase markers; favorite markers are allowed. Insert a gap after every five games.
 - 즐겨찾기 hides favorite markers and shows 구매 marker whenever a saved favorite combination has been purchased, regardless of purchase round.
+
+- The home app-icon number animation must replace the icon's original lower `8,145,060` lettering in-place, using the Bungee POP font at a large, adaptive size. Do not overlay a tiny fraction across the icon. The final display is `1/1` in the lower number area while preserving the top `1` and the icon artwork.
