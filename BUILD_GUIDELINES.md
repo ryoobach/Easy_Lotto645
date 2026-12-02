@@ -28,3 +28,6 @@
 
 
 - 2026-12-02 round/date clarification: 뿅뿅 shows the upcoming undrawn draw round (latest official round + 1), with title "제N회 10게임 만들기" and the upcoming draw date. 구매 이력 opens by default on the latest undrawn/upcoming round, not the latest completed draw; round navigation remains available. 두근두근 opens on the latest officially drawn round only. Display dates in Korean yyyy년 MM월 dd일 format.
+
+- 2026-12-02 correction: Home icon animation begins with the canonical icon's original denominator 8,145,060, uses the POP-style bundled display face (Bungee-Regular), counts down smoothly, and ends with a large single "1" (not "1/1").
+- 2026-12-02 round defaults: 뿅뿅 and 구매 이력 both default to the latest undrawn/upcoming round; 두근두근 defaults to the latest officially drawn round. All screens that show round information use the same two-line heading: "제N회" and "YYYY년 MM월 DD일 추첨". Ensure date parsing accepts official API date strings with dots as well as hyphens.
