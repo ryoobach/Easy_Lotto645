@@ -31,11 +31,14 @@
 - All lotto balls are 41dp and use official colors: 1–10 yellow, 11–20 blue, 21–30 red, 31–40 gray, 41–45 green. Keep six balls on one line and add a small gap after every five games.
 
 ## 두근두근 and prize checks
-- Show the selected round/date, and for completed rounds the six winning numbers and first-prize amount per winner.
-- Below, show all games purchased for that round, including upcoming undrawn round purchases. Keep groups of five visually separated.
-- For completed rounds, provide “당첨확인” after each group of up to five games and one overall “전체 N게임 당첨확인” action. Each action checks only its selected group or all purchased games, respectively.
-- Display each checked game's rank and prize amount, or “당첨되지 않았습니다.” Use official draw data and official prize amounts.
-- Do not duplicate a separate purchase-history menu.
+- Show the selected round/date, and for completed rounds the six official winning numbers plus the clearly labelled bonus number, and first-prize per-winner payout.
+- Below, show all games purchased for that selected round, including upcoming undrawn round purchases. Keep groups of five visually separated.
+- As soon as official draw data is available, automatically check every purchased game in the selected round. Never require per-group or whole-list manual “당첨확인” actions.
+- For completed rounds, immediately display each game's rank and official prize amount, or “당첨되지 않았습니다.” Also show a round summary with purchased-game count, winning-game count, highest rank, and the sum of all prize amounts.
+- Show one playful overall message based on the best result and the total outcome, plus one playful message beside each individual game's result.
+- Maintain separate pools of multiple varied messages for no win and each rank from 1st through 5th. Select a message deterministically from the round/result/game identity so it stays unchanged when the same round is reopened or recomposed; a different round or result can produce a different message.
+- If there are no purchases, show a playful no-purchase message. Use a different tone for an upcoming undrawn round versus a completed draw.
+- Do not show a zero-win result or summary while official draw data is still loading or unavailable. Upcoming undrawn rounds show purchases without results or prize summary.
 
 ## Sales cutoff
 - Enforce official online sales hours in Korea time: 06:00–24:00 Sunday–Friday and 06:00–20:00 Saturday. During the Saturday 20:00–Sunday 06:00 closure (and before daily 06:00 opening), disable game generation and purchase marking and show a clear reopening message. Refresh official draw data periodically so that after results publish, both 뿅뿅 and the default 두근두근 round advance together.
@@ -78,5 +81,5 @@
 - 구매 게임의 당첨확인 결과에는 기존 등수·당첨금과 함께 등수별 축하 또는 아쉬움의 장난스러운 한마디를 표시한다. 1등부터 5등까지 당첨금에 어울리는 축하 멘트, 꽝에는 가벼운 위로 멘트를 사용한다.
 
 ## Current build target
-- The 1.21 / versionCode 22 build completed successfully. The next build, including the playful 두근두근 result-message update, must use 1.22 / versionCode 23.
-- Keep the in-app version label, Gradle versionName/versionCode, APK filename, and uploaded artifact name synchronized at 1.22.
+- The 1.21 / versionCode 22 build completed successfully. The next build, including the playful 두근두근 result-message update, must use 1.23 / versionCode 24.
+- Keep the in-app version label, Gradle versionName/versionCode, APK filename, and uploaded artifact name synchronized at 1.23.
