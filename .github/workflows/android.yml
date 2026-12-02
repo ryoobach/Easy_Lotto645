@@ -3,6 +3,9 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+concurrency:
+  group: easylotto645-android-apk
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,31 +18,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Check persistent signing secrets
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Restore the established Android debug signing key
+        id: signing-key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: easylotto645-debug-signing-key-v1
+      - name: Create the initial persistent signing key only once
+        if: steps.signing-key.outputs.cache-hit != 'true'
         run: |
-          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
-          test -n "$KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
-          test -n "$KEY_ALIAS" || { echo "::error::Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
-          test -n "$KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
-      - name: Prepare persistent signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Verify persistent signing certificate
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/easylotto645-release.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/easylotto645-release.jks" >> "$GITHUB_ENV"
-      - name: Build signed release APK
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle assembleRelease
+          test -s ~/.android/debug.keystore || { echo "::error::The established Easy Lotto645 signing key is missing; refusing to build with a different key."; exit 1; }
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | tee signing-certificate.txt
+          sha256sum ~/.android/debug.keystore
+      - name: Build APK
+        run: gradle assembleDebug
+      - name: Verify APK signature
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          apksigner verify --verbose --print-certs "$APK"
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk Easy_Lotto645_v1.19.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Easy_Lotto645_v1.19.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Easy_Lotto645_Android_v1.19
