@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.res.painterResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
@@ -65,7 +66,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
   if(stage>=2){Spacer(Modifier.height(10.dp));Text("오늘은 내가 1등!",fontSize=22.sp,fontWeight=FontWeight.ExtraBold,color=Color(0xFFD18A00))}
  }
 }
-@Composable private fun Brand(size:Int){Box(Modifier.size(size.dp).clip(CircleShape).background(Color(0xFFFFC52E)).border(2.dp,Color(0xFFE3A000),CircleShape),contentAlignment=Alignment.Center){Text("L",fontSize=(size*.55f).sp,fontWeight=FontWeight.Black,color=Color.White)}}
+@Composable private fun Brand(size:Int){Image(painter=painterResource(R.drawable.app_icon),contentDescription="Easy Lotto645",modifier=Modifier.size(size.dp))}
 @Composable private fun Home(greeting:String,open:(Page)->Unit,about:()->Unit){
  Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)){
  Spacer(Modifier.height(24.dp));Row(verticalAlignment=Alignment.CenterVertically){Brand(76);Spacer(Modifier.width(13.dp));Text("Easy Lotto645",fontSize=29.sp,fontWeight=FontWeight.Black,color=ink)}
