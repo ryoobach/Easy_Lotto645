@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import java.net.URL
 
@@ -34,11 +35,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  val ctx=androidx.compose.ui.platform.LocalContext.current; val pref=remember{ctx.getSharedPreferences("lotto645",0)}
  var page by remember{mutableStateOf(Page.HOME)}; var games by remember{mutableStateOf(readGames(pref))}; var fav by remember{mutableStateOf(readFav(pref))}
  var round by remember{mutableIntStateOf(pref.getInt("round",0))}; var draw by remember{mutableStateOf<Draw?>(null)}; var loading by remember{mutableStateOf(false)}
+ var showSplash by remember{mutableStateOf(true)}; var splashStage by remember{mutableIntStateOf(0)}
  var greeting by remember{mutableStateOf(greetings.random())}; var spell by remember{mutableStateOf(spells.random())}; var resultWord by remember{mutableStateOf(resultWords.random())}
+ LaunchedEffect(Unit){delay(650);splashStage=1;delay(750);splashStage=2;delay(950);showSplash=false}
  LaunchedEffect(page,round){if(page==Page.CHECK){loading=true;val d=withContext(Dispatchers.IO){Lotto.fetch(if(round==0)null else round)};if(d!=null){draw=d;if(round==0){round=d.round;pref.edit().putInt("round",round).apply()}};loading=false}}
  MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFFE6A800),background=cream,surface=Color.White)){
  Surface(Modifier.fillMaxSize(),color=cream){Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal=17.dp)){
- when(page){
+ if(showSplash) SplashScreen(splashStage) else when(page){
  Page.HOME->Home(greeting){page=it}
  Page.MAKE->MakePage(games,spell,{page=Page.HOME},{games=generate();spell=spells.random();writeGames(pref,games)},{g->fav=toggle(fav,g);writeFav(pref,fav)})
  Page.BUY->BuyPage(games,{page=Page.HOME},{g->games=games.map{if(it.nums==g.nums)it.copy(bought=!it.bought)else it};writeGames(pref,games)},{g->fav=toggle(fav,g);writeFav(pref,fav)})
@@ -46,6 +49,18 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
  Page.CHECK->ResultPage(draw,round,loading,resultWord,{page=Page.HOME},{d->round=(round+d).coerceAtLeast(1);pref.edit().putInt("round",round).apply();resultWord=resultWords.random()})
  }
  }}
+}
+
+@Composable private fun SplashScreen(stage:Int){
+ Column(Modifier.fillMaxSize().background(cream).padding(22.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+  Brand(116);Spacer(Modifier.height(22.dp));Text("Easy Lotto645",fontSize=30.sp,fontWeight=FontWeight.Black,color=ink);Spacer(Modifier.height(30.dp))
+  Text("1 / 8,145,060",fontSize=27.sp,fontWeight=FontWeight.ExtraBold,color=Color(0xFF9B6A13))
+  Text("━━━━━━━━━━━━━━→",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Color(0xFFE0A000))
+  Text("1 / 5",fontSize=if(stage>=1)34.sp else 25.sp,fontWeight=FontWeight.Black,color=if(stage>=1)Color(0xFFE29A00) else Color.LightGray)
+  Text("↓",fontSize=27.sp,color=Color(0xFFE0A000))
+  Text("1 / 1",fontSize=if(stage>=2)52.sp else 28.sp,fontWeight=FontWeight.Black,color=if(stage>=2)Color(0xFFE04B37) else Color.LightGray)
+  if(stage>=2){Spacer(Modifier.height(10.dp));Text("오늘은 내가 1등!",fontSize=22.sp,fontWeight=FontWeight.ExtraBold,color=Color(0xFFD18A00))}
+ }
 }
 @Composable private fun Brand(size:Int){Box(Modifier.size(size.dp).clip(CircleShape).background(Color(0xFFFFC52E)).border(2.dp,Color(0xFFE3A000),CircleShape),contentAlignment=Alignment.Center){Text("L",fontSize=(size*.55f).sp,fontWeight=FontWeight.Black,color=Color.White)}}
 @Composable private fun Home(greeting:String,open:(Page)->Unit){
