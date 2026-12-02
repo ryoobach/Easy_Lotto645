@@ -19,3 +19,5 @@
 - 구매 이력 contains purchased games for the selected draw only; no 구매 marker, but favorites can be marked and added.
 - 행운왔니/두근두근 shows only the latest draw, date, and first-prize per-winner payout (total first-prize pool divided by winner count), followed by purchased combinations for that draw with a gap after every five games. No round browsing or 구매 marker; 즐겨찾기 marker may appear.
 - 즐겨찾기 hides its own marker and shows 구매 for any combination purchased in any draw round.
+
+- 2026-12-02 icon animation correction: cover/replace the icon's original lower denominator lettering with large adaptive Bungee POP text in the same location; animate the denominator and finish with `1/1`. Preserve the top numeral and icon artwork. No tiny separate fraction overlay.
