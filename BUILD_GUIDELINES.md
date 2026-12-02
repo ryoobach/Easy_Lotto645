@@ -83,3 +83,10 @@
 ## Current build target
 - The 1.21 / versionCode 22 build completed successfully. The next build, including the playful 두근두근 result-message update, must use 1.23 / versionCode 24.
 - Keep the in-app version label, Gradle versionName/versionCode, APK filename, and uploaded artifact name synchronized at 1.23.
+
+
+## HOME swipe correction (2026-12-03)
+- Horizontal swipe order is HOME → MAKE → CHECK → FAV. Swipe left advances one page; swipe right returns one page, including MAKE → HOME. Clamp at HOME and FAV boundaries. ABOUT is not part of the swipe sequence.
+
+## Current build target
+- 1.23 / versionCode 24 completed successfully. The HOME swipe correction is the next build: 1.24 / versionCode 25.

@@ -40,3 +40,8 @@ This file is the current authoritative summary. If older requirements conflict, 
 - 두근두근에서 선택 회차에 구매 게임이 없을 때는 “이 회차에 구매한 게임이 없습니다.” 같은 딱딱한 문구 대신 익살스럽고 친근한 무구매 멘트를 보여준다. 미추첨 회차와 추첨 완료 회차의 문구를 구분한다.
 - 구매 게임의 당첨확인 결과에는 기존 등수·당첨금과 함께 등수별 축하 또는 아쉬움의 장난스러운 한마디를 표시한다. 1등부터 5등까지 당첨금에 어울리는 축하 멘트, 꽝에는 가벼운 위로 멘트를 사용한다.
 - 다음 배포 대상은 사용자가 지정한 1.23(versionCode 24)이다. 1.23 빌드 시도는 컴파일 실패했으므로 성공 빌드로 간주하지 않는다.
+
+
+## 2026-12-03 follow-up — HOME swipe and 1.24
+- Horizontal page navigation uses the ordered sequence HOME → 뿅뿅! → 두근두근 → 즐겨찾기. A right swipe from 뿅뿅! returns to HOME; swipes at either end stop at the boundary. Swiping remains available from all four main pages.
+- Next build target is 1.24 / versionCode 25. Keep all app, APK and artifact labels synchronized; 1.23 completed successfully.
