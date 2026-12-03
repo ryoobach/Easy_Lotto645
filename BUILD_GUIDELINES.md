@@ -90,3 +90,10 @@
 
 ## Current build target
 - 1.23 / versionCode 24 completed successfully. The HOME swipe correction is the next build: 1.24 / versionCode 25.
+
+
+## 1.25 회차 데이터 분리 수정 (2026-12-03)
+- 최신 공식 완료 회차 조회와 두근두근의 선택 회차 조회 데이터를 분리한다. 최신 회차 조회 응답을 선택 회차의 당첨 결과로 재사용하지 않는다.
+- 두근두근에 전달되는 추첨 데이터는 반드시 선택 회차 번호와 일치해야 한다. 불일치하거나 아직 추첨 전이면 당첨번호, 당첨금, 당첨 결과를 표시하지 않는다.
+- HOME에서 두근두근으로 스와이프 진입할 때도 다음 구매 가능 회차를 기본 선택한다.
+- 다음 빌드: 1.25 / versionCode 26. 앱 표시, Gradle, APK 및 artifact 이름을 모두 일치시킨다.
