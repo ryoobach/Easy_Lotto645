@@ -45,3 +45,10 @@ This file is the current authoritative summary. If older requirements conflict, 
 ## 2026-12-03 follow-up — HOME swipe and 1.24
 - Horizontal page navigation uses the ordered sequence HOME → 뿅뿅! → 두근두근 → 즐겨찾기. A right swipe from 뿅뿅! returns to HOME; swipes at either end stop at the boundary. Swiping remains available from all four main pages.
 - Next build target is 1.24 / versionCode 25. Keep all app, APK and artifact labels synchronized; 1.23 completed successfully.
+
+
+## 2026-12-03 — 1.25 회차별 당첨 확인 수정
+- 두근두근 화면은 선택한 회차와 동일한 회차의 공식 추첨 데이터만 표시하고 비교한다. 다른 회차의 데이터가 남아 있거나 늦게 도착해도 선택 회차와 불일치하면 당첨번호·당첨금·게임 결과를 표시하지 않는다.
+- 공식 최신 회차 정보를 갱신하는 과정은 최신 완료 회차 메타데이터만 갱신하며, 그 데이터를 선택 회차의 추첨 결과로 재사용하지 않는다.
+- HOME에서 스와이프로 두근두근에 진입해도 기본 선택 회차를 다음 구매 가능 회차(최신 완료 회차 + 1)로 맞춘다. 회차 이동 버튼으로 과거 회차를 선택한 동안에는 해당 회차만 조회한다.
+- 다음 빌드 대상: 1.25 / versionCode 26. 버전 표기는 성공 빌드 후에만 확정한다.
